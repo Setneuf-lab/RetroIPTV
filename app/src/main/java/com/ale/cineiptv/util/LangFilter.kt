@@ -47,6 +47,14 @@ object LangFilter {
         "THE", "LA", "EL", "LOS", "LAS", "DEL", "TNT", "BBC", "ITV", "CNN", "FOX", "HBO", "AMC", "MTV",
     )
 
+    /**
+     * Regiones que algunos proveedores ponen delante del país ("EU | SPAIN DEPORTES", "INT | FRANCE"):
+     * no son un idioma, así que se saltan y se mira la palabra siguiente.
+     */
+    private val REGIONS = setOf(
+        "EU", "EUR", "EURO", "EUROPE", "EUROPA", "INT", "INTL", "WORLD", "AMERICA", "AMERICAS", "ASIA", "AFRICA", "MENA",
+    )
+
     /** Variantes que al filtrar cuentan como el mismo idioma. */
     private val FAMILY = mapOf("UK" to "EN", "US" to "EN", "CA" to "EN", "MX" to "LAT")
 
@@ -54,8 +62,10 @@ object LangFilter {
     private const val SEPARATORS = "|:]-)/•·"
 
     /** Código escrito al principio del texto (null si no hay). Sin agrupar variantes. */
-    fun codeOf(text: String): String? {
-        var i = 0
+    fun codeOf(text: String): String? = codeAt(text, 0, true)
+
+    private fun codeAt(text: String, from: Int, allowRegion: Boolean): String? {
+        var i = from
         while (i < text.length && text[i] in OPENERS) i++
         val start = i
         while (i < text.length && (text[i].isLetter())) i++
@@ -65,6 +75,10 @@ object LangFilter {
         var j = i
         while (j < text.length && text[j] == ' ') j++
         val separated = j >= text.length || text[j] in SEPARATORS
+        // "EU | SPAIN …": la región no es un idioma; se mira lo que viene detrás (una sola vez)
+        if (word in REGIONS && separated) {
+            return if (allowRegion && j < text.length) codeAt(text, j + 1, false) else null
+        }
         WORDS[word]?.let { code -> return if (separated || word.length > 3) code else null }
         if (!separated) return null
         if (word.length !in 2..3 || word in NOT_LANG) return null
@@ -165,8 +179,11 @@ class LangMatcher(lang: String) {
 
     fun ok(group: String, name: String?): Boolean {
         if (lang.isEmpty()) return true
+        // Si el canal lleva el idioma delante ("ES| M+ Liga…") manda eso; si no, el del grupo; y si
+        // tampoco, el que aparezca en el nombre (detrás, entre corchetes…).
+        val nameCode = name?.let { LangFilter.codeOf(it) }?.let { LangFilter.family(it) }
         val g = if (groupCodes.containsKey(group)) groupCodes[group] else LangFilter.detect(group).also { groupCodes[group] = it }
-        val code = g ?: name?.let { LangFilter.detect(it) }
+        val code = nameCode ?: g ?: name?.let { LangFilter.detect(it) }
         return code == null || code == LangFilter.MULTI || code == lang
     }
 }

@@ -53,4 +53,20 @@ class LangFilterTest {
         val en = LangMatcher("UK")                          // filtro antiguo guardado
         assertTrue(en.ok("USA | Movies", "Dune"))
     }
+
+    @Test fun regionDelanteDelPais() {
+        assertEquals("ES", LangFilter.detect("EU | SPAIN ENTERTAINMENT"))
+        assertEquals("FR", LangFilter.detect("EU| FRANCE SPORTS"))
+        assertNull(LangFilter.detect("EU | Deportes"))
+        assertNull(LangFilter.detect("EU"))
+    }
+
+    @Test fun mandaElIdiomaDelCanal() {
+        val es = LangMatcher("ES")
+        assertTrue(es.ok("EU | SPAIN ENTERTAINMENT", "ES| M+ LIGA DE CAMPEONES 1"))
+        assertTrue(es.ok("VIP | UFC PPV", "ES| M+ LALIGA"))
+        assertTrue(es.ok("EN| Sports", "ES| DAZN F1"))
+        assertFalse(es.ok("ES| Deportes", "UK| Sky Sports"))
+        assertTrue(es.ok("ES| Deportes", "DAZN 1"))
+    }
 }
