@@ -1,5 +1,6 @@
 package com.ale.cineiptv.ui
 
+import com.ale.cineiptv.util.AppLang
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -8,7 +9,6 @@ import android.os.Bundle
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.ale.cineiptv.R
@@ -24,6 +24,7 @@ import android.widget.LinearLayout
 import com.google.android.material.button.MaterialButton
 import com.ale.cineiptv.data.XtreamCreds
 import com.ale.cineiptv.databinding.ActivityMainBinding
+import com.ale.cineiptv.util.showFocused
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -35,7 +36,7 @@ import java.util.Locale
  * Pantalla de configuración: Device ID + las 3 formas de cargar la lista.
  * Si ya hay una lista guardada, la abre automáticamente al iniciar.
  */
-class MainActivity : AppCompatActivity() {
+class MainActivity : BaseActivity() {
 
     private lateinit var b: ActivityMainBinding
     private lateinit var prefs: Prefs
@@ -48,6 +49,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Instalación nueva: primero la guía rápida (al terminar vuelve a abrir esta pantalla)
+        if (GuideActivity.isNeeded(this)) {
+            GuideActivity.start(this, firstRun = true)
+            finish()
+            return
+        }
+        confirmExitOnBack()
         b = ActivityMainBinding.inflate(layoutInflater)
         com.ale.cineiptv.util.SystemBars.enable(this)
         setContentView(b.root)
@@ -119,7 +127,7 @@ class MainActivity : AppCompatActivity() {
                         android.net.Uri.parse(getString(R.string.play_privacy_url))))
                 }
             }
-            .show()
+            .showFocused()
     }
 
     // ---------------------------------------------------------------- Panel web
@@ -394,7 +402,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             is Progress.Parsing -> {
-                val n = String.format(Locale("es", "ES"), "%,d", p.count)
+                val n = String.format(AppLang.locale(this@MainActivity), "%,d", p.count)
                 setStatus(if (PlaylistRepository.isXtream || xtreamLoading) {
                     getString(R.string.status_xt_live_count, n)
                 } else {

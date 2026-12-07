@@ -1,9 +1,12 @@
 package com.ale.cineiptv.ui
 
+import com.ale.cineiptv.BuildConfig
+import com.ale.cineiptv.util.AppLang
+import com.ale.cineiptv.util.AppTheme
+import com.ale.cineiptv.util.themeColor
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import com.ale.cineiptv.R
 import com.ale.cineiptv.data.Favorites
 import com.ale.cineiptv.data.HistoryEntry
@@ -28,7 +31,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Locale
 
 /** Menú principal: TV en Vivo, Películas, Series y Favoritos + acciones abajo. */
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : BaseActivity() {
 
     private lateinit var b: ActivityHomeBinding
     private lateinit var continueAdapter: ContinueAdapter
@@ -77,6 +80,7 @@ class HomeActivity : AppCompatActivity() {
         b.btnRestart.setOnClickListener { confirmRestart() }
         b.btnParental.setOnClickListener { openSettings(prefs) }
 
+        confirmExitOnBack()
         fitHeader()
         setupContinue()
         showExpiry(PlaylistRepository.account)
@@ -122,19 +126,19 @@ class HomeActivity : AppCompatActivity() {
         if (acc == null) { b.textExpiry.isVisible = false; return }
         val now = System.currentTimeMillis()
         val expMs = acc.expiresAt * 1000
-        val date = java.text.SimpleDateFormat("dd/MM/yyyy", Locale("es", "ES")).format(java.util.Date(expMs))
+        val date = java.text.SimpleDateFormat(if (getString(R.string.lang_code) == "es") "dd/MM/yyyy" else "d MMM yyyy", AppLang.locale(this@HomeActivity)).format(java.util.Date(expMs))
         val days = ((expMs - now) / 86_400_000L).toInt()
         val expired = acc.status.equals("Expired", ignoreCase = true) || (acc.expiresAt > 0 && expMs < now)
         val (text, color) = when {
-            acc.expiresAt <= 0 && !expired -> getString(R.string.expiry_never) to R.color.text_secondary
-            expired -> getString(R.string.expiry_expired, date) to R.color.danger
-            days < 1 -> getString(R.string.expiry_today, java.text.SimpleDateFormat("HH:mm", Locale("es", "ES")).format(java.util.Date(expMs))) to R.color.danger
-            days == 1 -> getString(R.string.expiry_one_day, date) to R.color.danger
-            days <= 15 -> getString(R.string.expiry_days, date, days) to R.color.warn
-            else -> getString(R.string.expiry_days, date, days) to R.color.text_primary
+            acc.expiresAt <= 0 && !expired -> getString(R.string.expiry_never) to R.attr.c_text_secondary
+            expired -> getString(R.string.expiry_expired, date) to R.attr.c_danger
+            days < 1 -> getString(R.string.expiry_today, java.text.SimpleDateFormat("HH:mm", AppLang.locale(this@HomeActivity)).format(java.util.Date(expMs))) to R.attr.c_danger
+            days == 1 -> getString(R.string.expiry_one_day, date) to R.attr.c_danger
+            days <= 15 -> getString(R.string.expiry_days, date, days) to R.attr.c_warn
+            else -> getString(R.string.expiry_days, date, days) to R.attr.c_text_primary
         }
         b.textExpiry.text = text
-        b.textExpiry.setTextColor(getColor(color))
+        b.textExpiry.setTextColor(themeColor(color))
         b.textExpiry.isVisible = true
     }
 
@@ -216,45 +220,58 @@ class HomeActivity : AppCompatActivity() {
         b.textDeviceId.isVisible = status != null
     }
 
-    /** Ajustes: control parental y ajuste automático de la imagen. */
+    /** Ajustes: cada línea con lo que hace al pulsarla. */
     private fun openSettings(prefs: Prefs) {
-        val items = listOfNotNull(
-            getString(R.string.settings_parental),
-            getString(if (prefs.afrEnabled) R.string.settings_afr_on else R.string.settings_afr_off),
-            getString(if (prefs.groupDuplicates) R.string.settings_group_on else R.string.settings_group_off),
-            getString(R.string.settings_engine_fmt, getString(when (prefs.engineMode) {
+        val items = buildList<Pair<String, () -> Unit>> {
+            add(getString(R.string.settings_theme_fmt, getString(AppTheme.label(prefs.theme))) to { chooseTheme(prefs) })
+            add(getString(R.string.settings_applang_fmt, getString(AppLang.label(prefs.appLang))) to { chooseLanguage(prefs) })
+            add(getString(R.string.settings_parental) to { PinDialogs.openSettings(this@HomeActivity) })
+            add(getString(if (prefs.afrEnabled) R.string.settings_afr_on else R.string.settings_afr_off) to {
+                prefs.afrEnabled = !prefs.afrEnabled
+                toast(if (prefs.afrEnabled) R.string.settings_afr_enabled else R.string.settings_afr_disabled)
+            })
+            add(getString(if (prefs.groupDuplicates) R.string.settings_group_on else R.string.settings_group_off) to {
+                prefs.groupDuplicates = !prefs.groupDuplicates
+                toast(if (prefs.groupDuplicates) R.string.settings_group_on else R.string.settings_group_off)
+            })
+            add(getString(R.string.settings_engine_fmt, getString(when (prefs.engineMode) {
                 "vlc" -> R.string.engine_vlc_short
                 "exo" -> R.string.engine_exo_short
                 else -> R.string.engine_auto_short
-            })),
-            getString(R.string.settings_dns_fmt, dnsLabels()[SmartDns.MODES.indexOf(prefs.dnsMode).coerceAtLeast(0)].substringBefore(" (")),
-            License.settingsLabel(this),
-        ).toTypedArray()
+            })) to { chooseEngine(prefs) })
+            add(getString(R.string.settings_dns_fmt, dnsLabels()[SmartDns.MODES.indexOf(prefs.dnsMode).coerceAtLeast(0)].substringBefore(" (")) to { chooseDns(prefs) })
+            License.settingsLabel(this@HomeActivity)?.let { label ->
+                add(label to { License.onSettingsClick(this@HomeActivity) { refreshLicense() } })
+            }
+            add(getString(R.string.settings_help) to { HelpDialogs.open(this@HomeActivity) })
+            if (BuildConfig.IS_PLAY) {
+                add(getString(R.string.rate_app) to { HelpDialogs.rate(this@HomeActivity) })
+                add(getString(R.string.feedback_send) to { HelpDialogs.feedback(this@HomeActivity) })
+            }
+        }
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.settings_title)
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> PinDialogs.openSettings(this)
-                    1 -> {
-                        prefs.afrEnabled = !prefs.afrEnabled
-                        Toast.makeText(
-                            this,
-                            if (prefs.afrEnabled) R.string.settings_afr_enabled else R.string.settings_afr_disabled,
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                    3 -> chooseEngine(prefs)
-                    4 -> chooseDns(prefs)
-                    5 -> License.onSettingsClick(this) { refreshLicense() }
-                    2 -> {
-                        prefs.groupDuplicates = !prefs.groupDuplicates
-                        Toast.makeText(
-                            this,
-                            if (prefs.groupDuplicates) R.string.settings_group_on else R.string.settings_group_off,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
+            .setItems(items.map { it.first }.toTypedArray()) { _, which -> items[which].second() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun toast(textRes: Int) = Toast.makeText(this, textRes, Toast.LENGTH_LONG).show()
+
+    private fun chooseTheme(prefs: Prefs) =
+        chooseLook(R.string.theme_title, AppTheme.MODES, AppTheme::label, prefs.theme) { prefs.theme = it }
+
+    private fun chooseLanguage(prefs: Prefs) =
+        chooseLook(R.string.applang_title, AppLang.MODES, AppLang::label, prefs.appLang) { prefs.appLang = it }
+
+    /** Elegir tema o idioma: se aplica al momento. */
+    private fun chooseLook(title: Int, modes: List<String>, label: (String) -> Int, current: String, save: (String) -> Unit) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setSingleChoiceItems(modes.map { getString(label(it)) }.toTypedArray(), modes.indexOf(current).coerceAtLeast(0)) { d, which ->
+                save(modes[which])
+                d.dismiss()
+                refreshLook()
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -293,7 +310,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun countText(n: Int, unitRes: Int): String =
-        String.format(Locale("es", "ES"), "%,d ", n) + getString(unitRes)
+        String.format(AppLang.locale(this@HomeActivity), "%,d ", n) + getString(unitRes)
 
     private fun openSection(section: ContentActivity.Section, count: Int) {
         if (count == 0) {

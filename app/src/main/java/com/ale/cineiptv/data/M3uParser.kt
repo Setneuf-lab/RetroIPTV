@@ -19,7 +19,7 @@ import java.io.InputStreamReader
  */
 object M3uParser {
 
-    private const val DEFAULT_GROUP = "Sin grupo"
+    private const val DEFAULT_GROUP = com.ale.cineiptv.util.Texts.NO_GROUP
 
     fun parse(input: InputStream, liveOnly: Boolean = false, onProgress: (Int) -> Unit = {}): List<Channel> {
         val result = ArrayList<Channel>(8192)

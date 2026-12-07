@@ -1,5 +1,7 @@
 package com.ale.cineiptv.ui
 
+import com.ale.cineiptv.util.themeColor
+import com.ale.cineiptv.util.AppLang
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -104,7 +106,7 @@ class SubtitleController(
                 if (!group.isTrackSupported(i)) continue
                 val f = group.getTrackFormat(i)
                 val lang = f.language?.takeIf { it.isNotBlank() && it != C.LANGUAGE_UNDETERMINED }
-                val langName = lang?.let { Locale(it).getDisplayLanguage(Locale("es", "ES")) }
+                val langName = lang?.let { Locale(it).getDisplayLanguage(AppLang.locale(activity)) }
                     ?.replaceFirstChar { c -> c.uppercase() }
                 val name = listOfNotNull(f.label?.takeIf { it.isNotBlank() }, langName).distinct().joinToString(" · ")
                     .ifEmpty { activity.getString(R.string.sub_track_fmt, out.size + 1) }
@@ -210,13 +212,13 @@ class SubtitleController(
         val value = TextView(activity).apply {
             textSize = 30f
             gravity = Gravity.CENTER
-            setTextColor(activity.getColor(R.color.amber_light))
+            setTextColor(activity.themeColor(R.attr.c_amber_light))
             text = formatDelay(delayMs)
         }
         val help = TextView(activity).apply {
             textSize = 13f
             gravity = Gravity.CENTER
-            setTextColor(activity.getColor(R.color.text_secondary))
+            setTextColor(activity.themeColor(R.attr.c_text_secondary))
             setText(R.string.sub_sync_help)
         }
         fun step(ms: Long, labelRes: Int) = MaterialButton(activity, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
@@ -266,7 +268,7 @@ class SubtitleController(
 
     private fun formatDelay(ms: Long): String {
         val sign = if (ms > 0) "+" else if (ms < 0) "−" else ""
-        return sign + String.format(Locale("es", "ES"), "%.1f s", abs(ms) / 1000.0)
+        return sign + String.format(AppLang.locale(activity), "%.1f s", abs(ms) / 1000.0)
     }
 
     // ---------------------------------------------------------------- Retraso de subtítulos

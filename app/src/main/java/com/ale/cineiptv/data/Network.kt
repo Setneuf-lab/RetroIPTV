@@ -1,5 +1,7 @@
 package com.ale.cineiptv.data
 
+import com.ale.cineiptv.R
+import com.ale.cineiptv.util.Texts
 import okhttp3.OkHttpClient
 import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
@@ -21,11 +23,11 @@ object Network {
     }
 
     fun httpErrorMessage(code: Int): String = when (code) {
-        401, 403 -> "Acceso denegado ($code). Usuario/contraseña incorrectos, cuenta caducada o el servidor bloquea este User-Agent."
-        404 -> "No encontrado (404). Revisa la URL o el host."
-        429 -> "Demasiadas peticiones (429). Espera un minuto y vuelve a intentarlo."
-        in 500..599 -> "Error del servidor ($code). Puede estar caído; inténtalo más tarde."
-        else -> "Error HTTP $code al descargar la lista."
+        401, 403 -> Texts.get(R.string.http_denied, code)
+        404 -> Texts.get(R.string.http_404)
+        429 -> Texts.get(R.string.http_429)
+        in 500..599 -> Texts.get(R.string.http_5xx, code)
+        else -> Texts.get(R.string.http_other, code)
     }
 }
 

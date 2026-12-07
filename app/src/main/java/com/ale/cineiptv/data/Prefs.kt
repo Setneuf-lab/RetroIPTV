@@ -51,6 +51,21 @@ class Prefs(context: Context) {
         get() = sp.getString("source_label", "").orEmpty()
         set(v) = sp.edit().putString("source_label", v).apply()
 
+    /** Tema de colores: "cine" (el de siempre), "night" o "contrast". */
+    var theme: String
+        get() = sp.getString("app_theme", "cine") ?: "cine"
+        set(v) = sp.edit().putString("app_theme", v).apply()
+
+    /** Idioma de la app: "auto" (el del aparato), "es" o "en". */
+    var appLang: String
+        get() = sp.getString("app_lang", "auto") ?: "auto"
+        set(v) = sp.edit().putString("app_lang", v).apply()
+
+    /** La guía inicial ya se ha visto (o saltado). */
+    var guideSeen: Boolean
+        get() = sp.getBoolean("guide_seen", false)
+        set(v) = sp.edit().putBoolean("guide_seen", v).apply()
+
     /** Ajustar la frecuencia de la tele a la del vídeo (evita tirones). Desactivado de serie: algunas teles se congelan al cambiar de modo. */
     var afrEnabled: Boolean
         get() = sp.getBoolean("afr_enabled_v2", false)

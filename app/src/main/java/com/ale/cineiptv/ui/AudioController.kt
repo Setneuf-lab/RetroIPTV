@@ -1,5 +1,7 @@
 package com.ale.cineiptv.ui
 
+import com.ale.cineiptv.util.themeColor
+import com.ale.cineiptv.util.AppLang
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -101,14 +103,14 @@ class AudioController(
     }
 
     private fun langName(code: String?): String? =
-        code?.let { Locale(it).getDisplayLanguage(Locale("es", "ES")) }
+        code?.let { Locale(it).getDisplayLanguage(AppLang.locale(activity)) }
             ?.takeIf { it.isNotBlank() && it != code }
             ?.replaceFirstChar { it.uppercase() }
             ?: code?.uppercase()
 
     private fun channelsName(n: Int): String? = when (n) {
         1 -> "Mono"
-        2 -> "Estéreo"
+        2 -> activity.getString(R.string.audio_stereo)
         6 -> "5.1"
         8 -> "7.1"
         else -> null
@@ -203,7 +205,7 @@ class AudioController(
         }
         val status = TextView(activity).apply {
             textSize = 13f
-            setTextColor(activity.getColor(R.color.text_secondary))
+            setTextColor(activity.themeColor(R.attr.c_text_secondary))
             setPadding(0, pad / 2, 0, pad / 2)
         }
         val adapter = android.widget.ArrayAdapter<String>(activity, android.R.layout.simple_list_item_1, ArrayList())
@@ -323,13 +325,13 @@ class AudioController(
         val value = TextView(activity).apply {
             textSize = 30f
             gravity = Gravity.CENTER
-            setTextColor(activity.getColor(R.color.amber_light))
+            setTextColor(activity.themeColor(R.attr.c_amber_light))
             text = activity.getString(R.string.audio_delay_value, pending)
         }
         val help = TextView(activity).apply {
             textSize = 13f
             gravity = Gravity.CENTER
-            setTextColor(activity.getColor(R.color.text_secondary))
+            setTextColor(activity.themeColor(R.attr.c_text_secondary))
             setText(R.string.audio_delay_help)
         }
         // Se aplica cuando dejas de pulsar (si no, la radio se cortaría con cada pulsación)

@@ -8,7 +8,7 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_cinema" />
+        android:src="?attr/c_backdrop" />
 
     <View
         android:layout_width="match_parent"
@@ -55,7 +55,7 @@
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
                         android:singleLine="true"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/c_text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>
 
@@ -75,7 +75,7 @@
                         android:fontFamily="monospace"
                         android:paddingHorizontal="12dp"
                         android:paddingVertical="6dp"
-                        android:textColor="@color/amber_light"
+                        android:textColor="?attr/c_amber_light"
                         android:textSize="13sp" />
 
                     <!-- Caducidad de la suscripción IPTV -->
@@ -88,7 +88,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:paddingHorizontal="12dp"
                         android:paddingVertical="5dp"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/c_text_primary"
                         android:textSize="13sp"
                         android:visibility="gone" />
                 </LinearLayout>
@@ -128,14 +128,14 @@
                         android:layout_marginTop="6dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/section_live"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/c_text_primary"
                         android:textSize="@dimen/home_title_size" />
 
                     <TextView
                         android:id="@+id/countLive"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/c_text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>
 
@@ -164,14 +164,14 @@
                         android:layout_marginTop="6dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/section_movies"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/c_text_primary"
                         android:textSize="@dimen/home_title_size" />
 
                     <TextView
                         android:id="@+id/countMovies"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/c_text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>
 
@@ -200,14 +200,14 @@
                         android:layout_marginTop="6dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/section_series"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/c_text_primary"
                         android:textSize="@dimen/home_title_size" />
 
                     <TextView
                         android:id="@+id/countSeries"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/c_text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>
 
@@ -236,7 +236,7 @@
                         android:layout_marginTop="6dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/section_favorites"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/c_text_primary"
                         android:textSize="@dimen/home_title_size" />
 
                     <TextView
@@ -244,7 +244,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/c_text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>
             </GridLayout>
@@ -337,6 +337,6 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="10dp"
         android:alpha="0.55"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/c_text_secondary"
         android:textSize="11sp" />
 </FrameLayout>

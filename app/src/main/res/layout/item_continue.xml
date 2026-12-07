@@ -15,7 +15,7 @@
         android:id="@+id/imageCover"
         android:layout_width="@dimen/continue_image_w"
         android:layout_height="@dimen/continue_image_h"
-        android:background="@color/surface"
+        android:background="?attr/c_surface"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop" />
 
@@ -33,7 +33,7 @@
             android:ellipsize="end"
             android:lineSpacingMultiplier="0.95"
             android:maxLines="2"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/c_text_primary"
             android:textSize="13sp" />
 
         <ProgressBar
@@ -43,8 +43,8 @@
             android:layout_height="4dp"
             android:layout_marginTop="8dp"
             android:max="1000"
-            android:progressBackgroundTint="@color/outline"
-            android:progressTint="@color/amber" />
+            android:progressBackgroundTint="?attr/c_outline"
+            android:progressTint="?attr/c_amber" />
 
         <TextView
             android:id="@+id/textRemaining"
@@ -53,7 +53,7 @@
             android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/c_text_secondary"
             android:textSize="11sp" />
     </LinearLayout>
 </LinearLayout>

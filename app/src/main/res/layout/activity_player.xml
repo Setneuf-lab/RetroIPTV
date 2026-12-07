@@ -71,7 +71,7 @@
         android:layout_width="@dimen/channel_panel_w"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="#EB0D0B09"
+        android:background="?attr/c_player_panel"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
         android:paddingTop="20dp"
@@ -91,7 +91,7 @@
             android:layout_height="wrap_content"
             android:paddingHorizontal="6dp"
             android:text="@string/channels_hint"
-            android:textColor="@color/text_muted"
+            android:textColor="?attr/c_text_muted"
             android:textSize="12sp" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -125,7 +125,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="14dp"
             android:fontFamily="monospace"
-            android:textColor="@color/amber"
+            android:textColor="?attr/c_amber"
             android:textSize="24sp"
             android:textStyle="bold" />
 
@@ -136,7 +136,7 @@
             android:maxWidth="520dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/c_text_primary"
             android:textSize="20sp" />
     </LinearLayout>
 
@@ -159,7 +159,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:textColor="@color/amber"
+            android:textColor="?attr/c_amber"
             android:textSize="26sp" />
 
         <TextView
@@ -168,7 +168,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:fontFamily="monospace"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/c_text_primary"
             android:textSize="18sp" />
 
         <ProgressBar
@@ -178,8 +178,8 @@
             android:layout_height="4dp"
             android:layout_marginTop="10dp"
             android:max="1000"
-            android:progressBackgroundTint="@color/outline"
-            android:progressTint="@color/amber" />
+            android:progressBackgroundTint="?attr/c_outline"
+            android:progressTint="?attr/c_amber" />
     </LinearLayout>
 
     <!-- Número tecleado con el mando (zapping por número) -->
@@ -195,7 +195,7 @@
         android:gravity="center"
         android:paddingHorizontal="22dp"
         android:paddingVertical="8dp"
-        android:textColor="@color/amber"
+        android:textColor="?attr/c_amber"
         android:textSize="40sp"
         android:textStyle="bold"
         android:visibility="gone" />
@@ -216,7 +216,7 @@
             android:id="@+id/textNextCountdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/amber"
+            android:textColor="?attr/c_amber"
             android:textSize="15sp" />
 
         <TextView
@@ -227,7 +227,7 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:maxWidth="420dp"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/c_text_primary"
             android:textSize="18sp" />
 
         <LinearLayout
@@ -273,7 +273,7 @@
             android:layout_height="wrap_content"
             android:maxWidth="480dp"
             android:gravity="center"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/c_text_primary"
             android:textSize="17sp" />
 
         <LinearLayout

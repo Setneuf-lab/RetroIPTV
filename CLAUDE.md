@@ -74,6 +74,14 @@ App Android / Android TV de IPTV para uso familiar. Las listas se gestionan desd
   solo responde al admin: valida su token pidiendo `devices` a Firestore).
 - `tools/gen_logo.py` — genera los logos ("RETRO IPTV", caja de palomitas).
 
+## Temas e idiomas
+- **Colores**: en layouts, fondos y código usar siempre `?attr/c_…` / `themeColor(R.attr.c_…)`, nunca `@color/…`.
+  Los temas (Cine, Noche azul, Alto contraste) están en `themes.xml` (`Theme.Cine` + `Overlay.Cine.*`) y los aplica `BaseActivity`.
+- **Textos**: `values/strings.xml` es **inglés** (por defecto) y `values-es/` español. Cada texto nuevo va en los dos
+  (y en los de `src/play` si es solo de Play). Fuera de una pantalla se usan con `Texts.get(...)`.
+- "Sin grupo" y "Sin categoría" se guardan siempre en español (son claves) y se traducen al mostrar (`Texts.group`).
+- Toda pantalla nueva hereda de `BaseActivity`. Guía inicial: `GuideActivity` (solo instalaciones nuevas). Ayuda: `HelpDialogs`.
+
 ## Decisiones ya tomadas
 - AFR desactivado por defecto (congelaba imagen en algunos sticks).
 - No añadir funciones para saltarse bloqueos judiciales de LaLiga (VPN integrada, etc.).

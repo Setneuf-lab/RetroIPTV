@@ -3,7 +3,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_deep">
+    android:background="?attr/c_bg_deep">
 
     <ImageView
         android:id="@+id/imageBackdrop"
@@ -34,7 +34,7 @@
                 android:id="@+id/imagePoster"
                 android:layout_width="@dimen/detail_poster_w"
                 android:layout_height="@dimen/detail_poster_h"
-                android:background="@color/surface"
+                android:background="?attr/c_surface"
                 android:importantForAccessibility="no"
                 android:scaleType="centerCrop" />
 
@@ -69,7 +69,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:paddingHorizontal="6dp"
                         android:paddingVertical="1dp"
-                        android:textColor="@color/on_amber"
+                        android:textColor="?attr/c_on_amber"
                         android:textSize="12sp"
                         android:visibility="gone" />
 
@@ -77,7 +77,7 @@
                         android:id="@+id/textMeta"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/amber_light"
+                        android:textColor="?attr/c_amber_light"
                         android:textSize="15sp" />
                 </LinearLayout>
 
@@ -96,7 +96,7 @@
                     android:ellipsize="end"
                     android:lineSpacingMultiplier="1.1"
                     android:maxLines="6"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/c_text_primary"
                     android:textSize="@dimen/detail_plot_size" />
 
                 <TextView
@@ -106,7 +106,7 @@
                     android:layout_marginTop="10dp"
                     android:ellipsize="end"
                     android:maxLines="3"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/c_text_secondary"
                     android:textSize="13sp" />
 
                 <LinearLayout
@@ -145,7 +145,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:text="@string/detail_4k_warn"
-                    android:textColor="@color/amber"
+                    android:textColor="?attr/c_amber"
                     android:textSize="13sp"
                     android:visibility="gone" />
 
@@ -155,7 +155,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:text="@string/detail_versions"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/c_text_secondary"
                     android:textSize="13sp"
                     android:visibility="gone" />
 

@@ -170,7 +170,7 @@ object License {
             BillingClient.BillingResponseCode.USER_CANCELED -> onBought = null
             else -> {
                 onBought = null
-                Toast.makeText(app, R.string.billing_failed, Toast.LENGTH_LONG).show()
+                Toast.makeText(AppLang.wrap(app), R.string.billing_failed, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -231,11 +231,11 @@ object License {
             Purchase.PurchaseState.PURCHASED -> {
                 acknowledge(p)
                 setOwned(true)
-                Toast.makeText(app, R.string.full_thanks, Toast.LENGTH_LONG).show()
+                Toast.makeText(AppLang.wrap(app), R.string.full_thanks, Toast.LENGTH_LONG).show()
                 finishBought()
             }
             Purchase.PurchaseState.PENDING ->
-                Toast.makeText(app, R.string.billing_pending, Toast.LENGTH_LONG).show()
+                Toast.makeText(AppLang.wrap(app), R.string.billing_pending, Toast.LENGTH_LONG).show()
             else -> Unit
         }
     }

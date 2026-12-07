@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.ale.cineiptv.data.Favorites
 import com.ale.cineiptv.ui.adapters.DisplayItem
 import com.ale.cineiptv.ui.adapters.ItemAdapter
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -57,7 +56,7 @@ import com.ale.cineiptv.databinding.ActivityPlayerBinding
  *  - Películas/episodios: recuerda por dónde ibas ("continuar viendo").
  */
 @OptIn(UnstableApi::class)
-class PlayerActivity : AppCompatActivity() {
+class PlayerActivity : BaseActivity() {
 
     private lateinit var b: ActivityPlayerBinding
     private lateinit var prefs: Prefs

@@ -91,6 +91,9 @@ android {
         }
     }
 
+    // Todos los idiomas van dentro de la app: si Play los repartiera, el selector de idioma no funcionaría
+    bundle { language { enableSplit = false } }
+
     buildFeatures {
         viewBinding = true
         buildConfig = true

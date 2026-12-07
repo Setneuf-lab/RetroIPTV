@@ -1,5 +1,6 @@
 package com.ale.cineiptv.ui.adapters
 
+import com.ale.cineiptv.util.Texts
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -114,7 +115,7 @@ class ItemAdapter(
             vb.textQuality.isVisible = quality != null
             vb.textQuality.text = quality.orEmpty()
             vb.textGroup.isVisible = showGroup == true && !item.subtitle.isNullOrBlank()
-            vb.textGroup.text = item.subtitle.orEmpty()
+            vb.textGroup.text = Texts.group(item.subtitle.orEmpty())
             vb.imageLogo.loadLogo(item.logo)
         }
     }
@@ -132,7 +133,7 @@ class ItemAdapter(
             vb.textQuality.text = quality.orEmpty()
             vb.textFav.isVisible = item.favorite
             vb.textSubtitle.isVisible = !item.subtitle.isNullOrBlank()
-            vb.textSubtitle.text = item.subtitle.orEmpty()
+            vb.textSubtitle.text = Texts.group(item.subtitle.orEmpty())
             vb.imagePoster.loadLogo(item.logo)
         }
     }
@@ -173,7 +174,7 @@ class GroupAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val name = groups[position]
-        holder.vb.root.text = if (position > 0 && isLocked(name)) "🔒  $name" else name
+        holder.vb.root.text = Texts.group(name).let { if (position > 0 && isLocked(name)) "🔒  $it" else it }
         holder.vb.root.isSelected = position == selected
     }
 

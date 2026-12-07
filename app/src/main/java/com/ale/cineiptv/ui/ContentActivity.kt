@@ -1,5 +1,6 @@
 package com.ale.cineiptv.ui
 
+import com.ale.cineiptv.util.AppLang
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -11,7 +12,6 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -56,7 +56,7 @@ import java.util.Locale
  *  - mantener OK sobre un elemento = añadir/quitar de favoritos
  *  - para series: lista de series → episodios
  */
-class ContentActivity : AppCompatActivity() {
+class ContentActivity : BaseActivity() {
 
     enum class Section { LIVE, MOVIE, SERIES, FAVORITES }
 
@@ -517,7 +517,7 @@ class ContentActivity : AppCompatActivity() {
                         runOnUiThread {
                             b.textEmpty.text = getString(
                                 R.string.search_index_progress,
-                                String.format(Locale("es", "ES"), "%,d", n)
+                                String.format(AppLang.locale(this@ContentActivity), "%,d", n)
                             )
                         }
                     }
@@ -558,7 +558,7 @@ class ContentActivity : AppCompatActivity() {
                     showCategories -> {
                         val idx = categories.indices.filter { sq == null || sq.matches(categories[it].name) }
                         val sortedIdx = if (sort == "name") {
-                            val collator = Collator.getInstance(Locale("es", "ES")).apply { strength = Collator.PRIMARY }
+                            val collator = Collator.getInstance(AppLang.locale(this@ContentActivity)).apply { strength = Collator.PRIMARY }
                             idx.sortedWith { a, b2 -> collator.compare(categories[a].name, categories[b2].name) }
                         } else idx
                         val ordered = byRelevance(sortedIdx, sq) { categories[it].name }
@@ -720,7 +720,7 @@ class ContentActivity : AppCompatActivity() {
     private fun <T> sorted(list: List<T>, mode: String, name: (T) -> String, group: (T) -> String): List<T> =
         when (mode) {
             "name" -> {
-                val collator = Collator.getInstance(Locale("es", "ES")).apply { strength = Collator.PRIMARY }
+                val collator = Collator.getInstance(AppLang.locale(this@ContentActivity)).apply { strength = Collator.PRIMARY }
                 list.sortedWith { a, b -> collator.compare(name(a), name(b)) }
             }
             "group" -> {
@@ -813,7 +813,7 @@ class ContentActivity : AppCompatActivity() {
         val seasonLabel = if (openShow != null && seasons.size > 1 && query.isEmpty())
             seasons.getOrNull(selectedSeason)?.let { "  ›  " + seasonName(it) }.orEmpty() else ""
         b.textTitle.text = openShow?.let { "$title › ${it.name}$seasonLabel" } ?: title
-        b.textCount.text = String.format(Locale("es", "ES"), "%,d", count)
+        b.textCount.text = String.format(AppLang.locale(this@ContentActivity), "%,d", count)
     }
 
     private fun onItemClick(position: Int) {

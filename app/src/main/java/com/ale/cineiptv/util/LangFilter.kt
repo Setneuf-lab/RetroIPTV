@@ -1,5 +1,7 @@
 package com.ale.cineiptv.util
 
+import com.ale.cineiptv.R
+
 /**
  * Detecta el idioma/país que los proveedores ponen en grupos y nombres, para el filtro
  * "ver solo un idioma":
@@ -143,28 +145,28 @@ object LangFilter {
 
     /** Nombre para mostrar en el selector. */
     fun label(code: String): String = when (code) {
-        "ES" -> "Español (España)"
-        "LAT" -> "Español latino (incluye México)"
-        "MX" -> "México"
-        "EN" -> "Inglés (incluye Reino Unido, EE. UU. y Canadá)"
-        "UK" -> "Reino Unido"
-        "US" -> "Estados Unidos"
-        "CA" -> "Canadá"
-        "VOSE" -> "Versión original subtitulada"
-        MULTI -> "Varios idiomas"
-        "FR" -> "Francés"
-        "DE" -> "Alemán"
-        "IT" -> "Italiano"
-        "PT" -> "Portugués"
-        "BR" -> "Brasil"
-        "AR" -> "Árabe"
-        "TR" -> "Turco"
-        "NL" -> "Neerlandés"
-        "PL" -> "Polaco"
-        "RO" -> "Rumano"
-        "AL" -> "Albanés"
-        "GR" -> "Griego"
-        "RU" -> "Ruso"
+        "ES" -> Texts.get(R.string.lang_es)
+        "LAT" -> Texts.get(R.string.lang_lat)
+        "MX" -> Texts.get(R.string.lang_mx)
+        "EN" -> Texts.get(R.string.lang_en)
+        "UK" -> Texts.get(R.string.lang_uk)
+        "US" -> Texts.get(R.string.lang_us)
+        "CA" -> Texts.get(R.string.lang_ca)
+        "VOSE" -> Texts.get(R.string.lang_vose)
+        "FR" -> Texts.get(R.string.lang_fr)
+        "DE" -> Texts.get(R.string.lang_de)
+        "IT" -> Texts.get(R.string.lang_it)
+        "PT" -> Texts.get(R.string.lang_pt)
+        "BR" -> Texts.get(R.string.lang_br)
+        "AR" -> Texts.get(R.string.lang_ar)
+        "TR" -> Texts.get(R.string.lang_tr)
+        "NL" -> Texts.get(R.string.lang_nl)
+        "PL" -> Texts.get(R.string.lang_pl)
+        "RO" -> Texts.get(R.string.lang_ro)
+        "AL" -> Texts.get(R.string.lang_al)
+        "GR" -> Texts.get(R.string.lang_gr)
+        "RU" -> Texts.get(R.string.lang_ru)
+        MULTI -> Texts.get(R.string.lang_multi)
         else -> code
     }
 }

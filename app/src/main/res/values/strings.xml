@@ -1,340 +1,395 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Inglés: idioma por defecto (aparatos que no están en español). El español está en values-es. -->
+<!-- Cada texto nuevo hay que ponerlo en los DOS archivos. -->
 <resources>
-    <string name="app_name">Retro IPTV</string>
-    <string name="app_title">RETRO IPTV</string>
-    <string name="app_tagline">Tu sala de cine en casa</string>
+    <string name="app_name" translatable="false">Retro IPTV</string>
+    <string name="app_title" translatable="false">RETRO IPTV</string>
+    <string name="app_tagline">Your home movie theatre</string>
+    <!-- Código del idioma de estos textos (para fechas y números) -->
+    <string name="lang_code">en</string>
     <!-- Solo se muestran en la versión Google Play -->
-    <string name="play_disclaimer_short">Esta app no incluye canales ni contenido: reproduce las listas que tú añades.</string>
-    <string name="play_disclaimer_title">Antes de empezar</string>
-    <string name="play_disclaimer_text">Retro Player es solo un reproductor. No incluye, vende ni recomienda canales, películas ni listas de ningún tipo.
-
-Para usarla necesitas una lista M3U o una cuenta Xtream propia, de un proveedor del que tengas derecho a ver el contenido. Tú eres responsable del contenido que añades.
-
-Tus listas y datos se guardan solo en este aparato.</string>
-    <string name="play_disclaimer_ok">Entendido</string>
-    <string name="play_privacy">Política de privacidad</string>
+    <string name="play_disclaimer_short">This app includes no channels or content: it plays the playlists you add.</string>
+    <string name="play_disclaimer_title">Before you start</string>
+    <string name="play_disclaimer_text">Retro Player is only a player. It does not include, sell or recommend channels, movies or playlists of any kind.\n\nTo use it you need your own M3U playlist or Xtream account, from a provider whose content you have the right to watch. You are responsible for the content you add.\n\nYour playlists and data are stored only on this device.</string>
+    <string name="play_disclaimer_ok">Got it</string>
+    <string name="play_privacy">Privacy policy</string>
     <string name="play_privacy_url" translatable="false">https://setneuf-lab.github.io/RetroIPTV/privacidad.html</string>
 
     <!-- Dispositivo -->
-    <string name="device_id_label">ID DEL DISPOSITIVO</string>
-    <string name="device_key_fmt">Clave: %1$s</string>
+    <string name="device_id_label">DEVICE ID</string>
+    <string name="device_key_fmt">Key: %1$s</string>
     <string name="device_id_fmt">ID: %1$s</string>
 
     <!-- Panel web -->
-    <string name="remote_label">LISTAS DEL PANEL WEB</string>
-    <string name="status_panel">Consultando el panel web…</string>
-    <string name="remote_offline">No se pudo conectar con el panel. Se usa la lista guardada en este dispositivo.</string>
-    <string name="remote_empty">Aún no hay listas asignadas. Pide al administrador que te asigne una desde el panel (dile el ID de arriba). En cuanto la asigne, se cargará sola en unos segundos.</string>
-    <string name="remote_choose">Pulsa una lista para usarla (★ = activa):</string>
+    <string name="remote_label">WEB PANEL PLAYLISTS</string>
+    <string name="status_panel">Checking the web panel…</string>
+    <string name="remote_offline">Couldn\'t connect to the panel. Using the playlist saved on this device.</string>
+    <string name="remote_empty">No playlists assigned yet. Ask the administrator to assign one from the panel (tell them the ID above). Once assigned, it will load by itself in a few seconds.</string>
+    <string name="remote_choose">Select a playlist to use it (★ = active):</string>
 
     <!-- Fuentes -->
-    <string name="source_title">Elige cómo cargar tu lista</string>
-    <string name="source_url">URL M3U</string>
-    <string name="source_file">Archivo</string>
+    <string name="source_title">Choose how to load your playlist</string>
+    <string name="source_url">M3U URL</string>
+    <string name="source_file">File</string>
     <string name="source_xtream">Xtream</string>
-    <string name="source_cache">Última lista guardada</string>
-    <string name="hint_url">http://servidor.com/lista.m3u</string>
-    <string name="label_url">URL de la lista M3U</string>
-    <string name="pick_file">Seleccionar archivo .m3u / .m3u8</string>
-    <string name="no_file">Ningún archivo seleccionado</string>
-    <string name="file_selected">Archivo seleccionado</string>
-    <string name="label_host">Servidor (host:puerto)</string>
-    <string name="hint_host">http://servidor.com:8080</string>
-    <string name="label_user">Usuario</string>
-    <string name="label_pass">Contraseña</string>
-    <string name="label_ua">User-Agent (opcional, avanzado)</string>
-    <string name="hint_ua">Vacío = VLC (recomendado)</string>
-    <string name="btn_load">Cargar lista</string>
-    <string name="btn_open_cache">Abrir última lista guardada</string>
+    <string name="source_cache">Last saved playlist</string>
+    <string name="hint_url">http://server.com/playlist.m3u</string>
+    <string name="label_url">M3U playlist URL</string>
+    <string name="pick_file">Choose .m3u / .m3u8 file</string>
+    <string name="no_file">No file selected</string>
+    <string name="file_selected">File selected</string>
+    <string name="label_host">Server (host:port)</string>
+    <string name="hint_host">http://server.com:8080</string>
+    <string name="label_user">Username</string>
+    <string name="label_pass">Password</string>
+    <string name="label_ua">User-Agent (optional, advanced)</string>
+    <string name="hint_ua">Empty = VLC (recommended)</string>
+    <string name="btn_load">Load playlist</string>
+    <string name="btn_open_cache">Open last saved playlist</string>
 
     <!-- Estado -->
-    <string name="status_connecting">Conectando…</string>
-    <string name="status_downloading">Descargando lista… %1$.1f MB</string>
-    <string name="status_downloading_pct">Descargando lista… %1$.1f MB (%2$d%%)</string>
-    <string name="status_parsing">Organizando contenido… %1$s elementos</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_downloading">Downloading playlist… %1$.1f MB</string>
+    <string name="status_downloading_pct">Downloading playlist… %1$.1f MB (%2$d%%)</string>
+    <string name="status_parsing">Organizing content… %1$s items</string>
 
     <!-- Errores -->
-    <string name="err_url">Introduce una URL válida que empiece por http:// o https://</string>
-    <string name="err_no_file">Primero selecciona un archivo .m3u</string>
-    <string name="err_xtream">Rellena servidor, usuario y contraseña</string>
-    <string name="err_generic">No se pudo cargar la lista</string>
-    <string name="err_network">Error de red: %1$s. Comprueba la conexión y el servidor.</string>
-    <string name="warn_live_only">Lista muy grande para este dispositivo: se ha cargado solo la TV en vivo (sin películas ni series).</string>
-    <string name="err_memory">La lista es demasiado grande para la memoria de este dispositivo.</string>
-    <string name="err_unexpected">Error inesperado: %1$s</string>
-    <string name="err_no_picker">Este dispositivo no tiene selector de archivos. Usa la opción URL o Xtream.</string>
-    <string name="warn_extension">El archivo no tiene extensión .m3u; se intentará cargar igualmente.</string>
+    <string name="err_url">Enter a valid URL starting with http:// or https://</string>
+    <string name="err_no_file">Choose an .m3u file first</string>
+    <string name="err_xtream">Fill in server, username and password</string>
+    <string name="err_generic">Couldn\'t load the playlist</string>
+    <string name="err_network">Network error: %1$s. Check your connection and the server.</string>
+    <string name="warn_live_only">This playlist is very large for this device: only live TV was loaded (no movies or series).</string>
+    <string name="err_memory">The playlist is too large for this device\'s memory.</string>
+    <string name="err_unexpected">Unexpected error: %1$s</string>
+    <string name="err_no_picker">This device has no file picker. Use the URL or Xtream option.</string>
+    <string name="warn_extension">The file has no .m3u extension; it will be loaded anyway.</string>
+
+    <!-- Errores al cargar listas -->
+    <string name="xe_bad_url">The URL isn\'t valid. It must start with http:// or https://</string>
+    <string name="xe_empty_response">The server returned an empty response.</string>
+    <string name="xe_open_file">Couldn\'t open the file. Select it again.</string>
+    <string name="xe_no_saved">There is no saved playlist.</string>
+    <string name="xe_saved_empty">The saved playlist is empty.</string>
+    <string name="xe_too_big_live">The playlist is too large for this device\'s memory, even loading only live TV.</string>
+    <string name="xe_no_channels">The playlist has no channels. The account may have expired or the URL may be wrong.</string>
+    <string name="xe_empty_file">The server returned an empty file (has the account expired?).</string>
+    <string name="xe_html">The server returned a web page instead of a playlist. Check the URL, username and password.</string>
+    <string name="xe_not_m3u">The content doesn\'t look like a valid M3U playlist.</string>
+    <string name="xe_no_content">The account has no content available.</string>
+    <string name="xe_saved_damaged">The saved playlist is damaged. Load it again.</string>
+    <string name="xe_saved_empty_reload">The saved playlist is empty. Load it again.</string>
+    <string name="xe_movies_too_big">The movie catalogue is too large to search on this device. Browse by category.</string>
+    <string name="xe_series_too_big">The series catalogue is too large to search on this device. Browse by category.</string>
+    <string name="xe_bad_host">The server address isn\'t valid.</string>
+    <string name="xe_not_xtream">The server doesn\'t respond like Xtream Codes. Check the address (http://server:port) and your details.</string>
+    <string name="xe_bad_login">Wrong username or password.</string>
+    <string name="xe_expired">The account has expired. Contact your provider.</string>
+    <string name="xe_disabled">The account is disabled (%1$s).</string>
+    <string name="http_denied">Access denied (%1$d). Wrong username/password, expired account, or the server blocks this User-Agent.</string>
+    <string name="http_404">Not found (404). Check the URL or host.</string>
+    <string name="http_429">Too many requests (429). Wait a minute and try again.</string>
+    <string name="http_5xx">Server error (%1$d). It may be down; try again later.</string>
+    <string name="http_other">HTTP error %1$d while downloading the playlist.</string>
+    <string name="movie_unnamed">Movie %1$s</string>
+    <string name="group_none">No group</string>
+    <string name="group_no_category">No category</string>
 
     <!-- Home -->
-    <string name="section_live">TV en Vivo</string>
-    <string name="section_movies">Películas</string>
+    <string name="section_live">Live TV</string>
+    <string name="section_movies">Movies</string>
     <string name="section_series">Series</string>
-    <string name="section_restart">Reiniciar</string>
-    <string name="restart_sub">Recargar la app</string>
-    <string name="unit_channels">canales</string>
-    <string name="unit_movies">títulos</string>
+    <string name="section_restart">Restart</string>
+    <string name="restart_sub">Reload the app</string>
+    <string name="unit_channels">channels</string>
+    <string name="unit_movies">titles</string>
     <string name="unit_series">series</string>
-    <string name="btn_change_list">Cambiar lista</string>
-    <string name="btn_refresh">Actualizar lista</string>
-    <string name="section_empty">Esta sección no tiene contenido en tu lista</string>
-    <string name="restart_title">Reiniciar la aplicación</string>
-    <string name="restart_message">La app se cerrará y volverá a abrirse con la última lista guardada.</string>
-    <string name="restart_confirm">Reiniciar</string>
-    <string name="cancel">Cancelar</string>
+    <string name="btn_change_list">Change playlist</string>
+    <string name="btn_refresh">Update playlist</string>
+    <string name="section_empty">This section has no content in your playlist</string>
+    <string name="restart_title">Restart the app</string>
+    <string name="restart_message">The app will close and reopen with the last saved playlist.</string>
+    <string name="restart_confirm">Restart</string>
+    <string name="cancel">Cancel</string>
 
-    <string name="btn_restart">Reiniciar app</string>
-    <string name="btn_parental">Ajustes</string>
+    <string name="btn_restart">Restart app</string>
+    <string name="btn_parental">Settings</string>
 
     <!-- Favoritos -->
-    <string name="section_favorites">Favoritos</string>
-    <string name="unit_favorites">guardados</string>
-    <string name="fav_hint">Mantén OK sobre un canal para añadirlo</string>
-    <string name="fav_added">★ Añadido a favoritos</string>
-    <string name="fav_removed">Quitado de favoritos</string>
-    <string name="empty_favorites">Aún no tienes favoritos.\nMantén pulsado OK sobre un canal, película o serie para añadirlo.</string>
+    <string name="section_favorites">Favorites</string>
+    <string name="unit_favorites">saved</string>
+    <string name="fav_hint">Hold OK on a channel to add it</string>
+    <string name="fav_added">★ Added to favorites</string>
+    <string name="fav_removed">Removed from favorites</string>
+    <string name="empty_favorites">You have no favorites yet.\nHold OK on a channel, movie or series to add it.</string>
 
     <!-- Control parental -->
-    <string name="ok">Aceptar</string>
-    <string name="close">Cerrar</string>
-    <string name="save">Guardar</string>
-    <string name="pin_enter">Introduce el PIN</string>
-    <string name="pin_wrong">PIN incorrecto</string>
+    <string name="ok">OK</string>
+    <string name="close">Close</string>
+    <string name="save">Save</string>
+    <string name="pin_enter">Enter the PIN</string>
+    <string name="pin_wrong">Wrong PIN</string>
     <plurals name="pin_locked_wait">
-        <item quantity="one">Demasiados intentos. Espera %d minuto</item>
-        <item quantity="other">Demasiados intentos. Espera %d minutos</item>
+        <item quantity="one">Too many attempts. Wait %d minute</item>
+        <item quantity="other">Too many attempts. Wait %d minutes</item>
     </plurals>
-    <string name="pin_new">Crea un PIN de 4 números</string>
-    <string name="pin_repeat">Repite el PIN</string>
-    <string name="pin_4_digits">Deben ser 4 números</string>
-    <string name="pin_mismatch">No coinciden, vuelve a empezar</string>
-    <string name="pin_saved">PIN guardado</string>
-    <string name="parental_title">Control parental</string>
-    <string name="parental_auto_on">Bloquear contenido adulto automáticamente: SÍ</string>
-    <string name="parental_auto_off">Bloquear contenido adulto automáticamente: NO</string>
-    <string name="parental_groups_fmt">Grupos bloqueados a mano (%1$d)</string>
-    <string name="parental_change_pin">Cambiar PIN</string>
-    <string name="parental_disable">Desactivar control parental</string>
-    <string name="parental_disable_confirm">Se borrará el PIN y se desbloqueará todo el contenido.</string>
-    <string name="parental_disabled">Control parental desactivado</string>
-    <string name="parental_groups_title">Grupos bloqueados</string>
-    <string name="parental_groups_help">Para bloquear un grupo, entra en TV en Vivo, Películas o Series y mantén pulsado OK sobre el nombre del grupo.\n\nDesmarca aquí los grupos que quieras desbloquear.</string>
-    <string name="parental_need_pin">Primero crea un PIN en «Control parental» del menú principal</string>
-    <string name="group_locked">🔒 Grupo bloqueado. Se ocultará al volver al menú principal.</string>
-    <string name="group_unlocked">Grupo desbloqueado</string>
+    <string name="pin_new">Create a 4-digit PIN</string>
+    <string name="pin_repeat">Repeat the PIN</string>
+    <string name="pin_4_digits">It must be 4 digits</string>
+    <string name="pin_mismatch">They don\'t match, start again</string>
+    <string name="pin_saved">PIN saved</string>
+    <string name="parental_title">Parental controls</string>
+    <string name="parental_auto_on">Block adult content automatically: YES</string>
+    <string name="parental_auto_off">Block adult content automatically: NO</string>
+    <string name="parental_groups_fmt">Manually blocked groups (%1$d)</string>
+    <string name="parental_change_pin">Change PIN</string>
+    <string name="parental_disable">Turn off parental controls</string>
+    <string name="parental_disable_confirm">The PIN will be deleted and all content unlocked.</string>
+    <string name="parental_disabled">Parental controls turned off</string>
+    <string name="parental_groups_title">Blocked groups</string>
+    <string name="parental_groups_help">To block a group, open Live TV, Movies or Series and hold OK on the group name.\n\nUntick here the groups you want to unblock.</string>
+    <string name="parental_need_pin">First create a PIN in Settings → Parental controls</string>
+    <string name="group_locked">🔒 Group blocked. It will be hidden when you go back to the main menu.</string>
+    <string name="group_unlocked">Group unblocked</string>
 
     <!-- Subtítulos -->
-    <string name="sub_title">Subtítulos</string>
-    <string name="sub_off">Desactivados</string>
-    <string name="sub_track_fmt">Pista %1$d</string>
-    <string name="sub_track_line">Pista: %1$s</string>
-    <string name="sub_none_available">Pista: este contenido no trae subtítulos</string>
-    <string name="sub_none_help">Este vídeo no incluye subtítulos. Solo se pueden mostrar los que el proveedor añade dentro del vídeo (suele ocurrir en películas y series en formato MKV).</string>
-    <string name="sub_choose_track">Elegir subtítulos</string>
-    <string name="sub_sync">Sincronizar subtítulos</string>
-    <string name="sub_sync_line">Sincronización: %1$s</string>
-    <string name="sub_sync_help">Si los subtítulos salen ANTES que la voz, pulsa «+». Si salen DESPUÉS, pulsa «−». El ajuste se aplica al momento.</string>
+    <string name="sub_title">Subtitles</string>
+    <string name="sub_off">Off</string>
+    <string name="sub_track_fmt">Track %1$d</string>
+    <string name="sub_track_line">Track: %1$s</string>
+    <string name="sub_none_available">Track: this content has no subtitles</string>
+    <string name="sub_none_help">This video has no subtitles. Only those the provider includes inside the video can be shown (common in MKV movies and series).</string>
+    <string name="sub_choose_track">Choose subtitles</string>
+    <string name="sub_sync">Sync subtitles</string>
+    <string name="sub_sync_line">Sync: %1$s</string>
+    <string name="sub_sync_help">If subtitles appear BEFORE the voice, press “+”. If they appear AFTER, press “−”. The change applies instantly.</string>
     <string name="sub_minus_1">−1 s</string>
-    <string name="sub_minus_01">−0,1 s</string>
-    <string name="sub_plus_01">+0,1 s</string>
+    <string name="sub_minus_01">−0.1 s</string>
+    <string name="sub_plus_01">+0.1 s</string>
     <string name="sub_plus_1">+1 s</string>
-    <string name="sub_reset">Volver a 0</string>
-    <string name="sub_size">Tamaño</string>
-    <string name="sub_size_line">Tamaño: %1$s</string>
-    <string name="sub_font">Tipo de letra</string>
-    <string name="sub_font_line">Tipo de letra: %1$s</string>
-    <string name="sub_edge">Sombra o fondo</string>
-    <string name="sub_edge_line">Sombra o fondo: %1$s</string>
+    <string name="sub_reset">Back to 0</string>
+    <string name="sub_size">Size</string>
+    <string name="sub_size_line">Size: %1$s</string>
+    <string name="sub_font">Font</string>
+    <string name="sub_font_line">Font: %1$s</string>
+    <string name="sub_edge">Shadow or background</string>
+    <string name="sub_edge_line">Shadow or background: %1$s</string>
     <string name="sub_color">Color</string>
     <string name="sub_color_line">Color: %1$s</string>
     <string-array name="sub_sizes">
-        <item>Pequeño</item>
+        <item>Small</item>
         <item>Normal</item>
-        <item>Grande</item>
-        <item>Muy grande</item>
+        <item>Large</item>
+        <item>Very large</item>
     </string-array>
     <string-array name="sub_fonts">
         <item>Normal</item>
-        <item>Negrita</item>
-        <item>Clásica (con serifa)</item>
-        <item>Máquina de escribir</item>
+        <item>Bold</item>
+        <item>Classic (serif)</item>
+        <item>Typewriter</item>
     </string-array>
     <string-array name="sub_edges">
-        <item>Sin efecto</item>
-        <item>Sombra</item>
-        <item>Contorno negro</item>
-        <item>Fondo oscuro</item>
+        <item>No effect</item>
+        <item>Shadow</item>
+        <item>Black outline</item>
+        <item>Dark background</item>
     </string-array>
     <string-array name="sub_colors">
-        <item>Blanco</item>
-        <item>Amarillo</item>
+        <item>White</item>
+        <item>Yellow</item>
     </string-array>
 
     <!-- Lista de canales en el reproductor -->
-    <string name="channels_title">Canales</string>
-    <string name="channels_hint">OK: ver · Mantener OK: favorito · Atrás: cerrar</string>
+    <string name="channels_title">Channels</string>
+    <string name="channels_hint">OK: watch · Hold OK: favorite · Back: close</string>
 
     <!-- Modo Xtream (carga por categorías) -->
-    <string name="group_categories">Categorías</string>
-    <string name="unit_categories">categorías</string>
-    <string name="search_hint_categories">Buscar categoría…</string>
-    <string name="search_hint_in_category">Buscar en esta categoría…</string>
-    <string name="loading_content">Cargando…</string>
-    <string name="search_hint_movies">Buscar película…</string>
-    <string name="search_hint_series">Buscar serie…</string>
-    <string name="search_min_chars">Escribe al menos %1$d letras para buscar en todo el catálogo</string>
-    <string name="search_index_building">Preparando el buscador (solo la primera vez)…</string>
-    <string name="search_index_progress">Preparando el buscador (solo la primera vez)… %1$s títulos</string>
-    <string name="status_xt_login">Conectando con el servidor Xtream…</string>
-    <string name="status_xt_categories">Descargando categorías…</string>
-    <string name="status_xt_live">Descargando canales en vivo…</string>
-    <string name="status_xt_live_count">Descargando canales en vivo… %1$s</string>
-    <string name="account_expires_fmt">Caduca: %1$s</string>
-    <string name="account_cons_fmt">%1$d conexiones</string>
+    <string name="group_categories">Categories</string>
+    <string name="unit_categories">categories</string>
+    <string name="search_hint_categories">Search category…</string>
+    <string name="search_hint_in_category">Search in this category…</string>
+    <string name="loading_content">Loading…</string>
+    <string name="search_hint_movies">Search movie…</string>
+    <string name="search_hint_series">Search series…</string>
+    <string name="search_min_chars">Type at least %1$d letters to search the whole catalogue</string>
+    <string name="search_index_building">Preparing search (first time only)…</string>
+    <string name="search_index_progress">Preparing search (first time only)… %1$s titles</string>
+    <string name="status_xt_login">Connecting to the Xtream server…</string>
+    <string name="status_xt_categories">Downloading categories…</string>
+    <string name="status_xt_live">Downloading live channels…</string>
+    <string name="status_xt_live_count">Downloading live channels… %1$s</string>
+    <string name="account_expires_fmt">Expires: %1$s</string>
+    <string name="account_cons_fmt">%1$d connections</string>
 
     <!-- Ordenar -->
-    <string name="sort_title">Ordenar por</string>
+    <string name="sort_title">Sort by</string>
     <string name="sort_button_fmt">⇅  %1$s</string>
-    <string name="sort_number">Número</string>
+    <string name="sort_number">Number</string>
     <string name="sort_name">A–Z</string>
-    <string name="sort_group">Grupo</string>
-    <string name="sort_number_long">Número de canal (orden del proveedor)</string>
-    <string name="sort_name_long">Orden alfabético (A–Z)</string>
-    <string name="sort_group_long">Grupos del proveedor</string>
+    <string name="sort_group">Group</string>
+    <string name="sort_number_long">Channel number (provider order)</string>
+    <string name="sort_name_long">Alphabetical (A–Z)</string>
+    <string name="sort_group_long">Provider groups</string>
 
     <!-- Contenido -->
-    <string name="group_all">Todos</string>
-    <string name="search_hint">Buscar canal o grupo…</string>
-    <string name="empty_results">No hay resultados</string>
-    <string name="episodes_fmt">%1$d episodios</string>
+    <string name="group_all">All</string>
+    <string name="search_hint">Search channel or group…</string>
+    <string name="empty_results">No results</string>
+    <string name="episodes_fmt">%1$d episodes</string>
 
     <!-- Reproductor -->
-    <string name="retry">Reintentar</string>
-    <string name="other_channel">Otro canal</string>
-    <string name="player_err_server_down">El servidor del proveedor no responde (posible saturación o bloqueo). Prueba en unos minutos.</string>
-    <string name="player_quality_fallback">Imagen congelada: probando en %1$s…</string>
-    <string name="player_err_http">El servidor rechazó la conexión. El canal puede estar caído o tu cuenta ha alcanzado el máximo de conexiones simultáneas.</string>
-    <string name="player_err_network">No hay conexión con el servidor. Revisa tu Internet.</string>
-    <string name="player_err_format">Este formato de vídeo no es compatible con este dispositivo.</string>
-    <string name="player_err_generic">No se pudo reproducir (%1$s).</string>
+    <string name="retry">Retry</string>
+    <string name="other_channel">Another channel</string>
+    <string name="player_err_server_down">The provider\'s server isn\'t responding (it may be overloaded or blocked). Try again in a few minutes.</string>
+    <string name="player_quality_fallback">Frozen picture: trying %1$s…</string>
+    <string name="player_err_http">The server rejected the connection. The channel may be down or your account has reached its limit of simultaneous connections.</string>
+    <string name="player_err_network">Can\'t reach the server. Check your Internet connection.</string>
+    <string name="player_err_format">This video format isn\'t supported on this device.</string>
+    <string name="player_err_generic">Couldn\'t play (%1$s).</string>
 
     <!-- Actualizaciones -->
-    <string name="update_permission_title">Actualizaciones automáticas</string>
-    <string name="update_permission_msg">Para que Retro IPTV se actualice sola, Android necesita tu permiso una única vez.\n\nPulsa «Abrir ajustes», activa «Permitir de esta fuente» y vuelve atrás con el mando. Tus listas y favoritos se mantienen.</string>
-    <string name="update_permission_open">Abrir ajustes</string>
-    <string name="update_permission_later">Ahora no</string>
-    <string name="update_installing">Instalando actualización. La app se cerrará: vuelve a abrirla en unos segundos.</string>
+    <string name="update_permission_title">Automatic updates</string>
+    <string name="update_permission_msg">For Retro IPTV to update itself, Android needs your permission just once.\n\nSelect “Open settings”, turn on “Allow from this source” and go back with the remote. Your playlists and favorites are kept.</string>
+    <string name="update_permission_open">Open settings</string>
+    <string name="update_permission_later">Not now</string>
+    <string name="update_installing">Installing update. The app will close: open it again in a few seconds.</string>
 
     <!-- Caducidad -->
-    <string name="expiry_days">Suscripción: caduca el %1$s · quedan %2$d días</string>
-    <string name="expiry_one_day">Suscripción: caduca el %1$s · ¡queda 1 día!</string>
-    <string name="expiry_today">Suscripción: ¡caduca hoy a las %1$s!</string>
-    <string name="expiry_expired">Suscripción caducada el %1$s</string>
-    <string name="expiry_never">Suscripción sin fecha de caducidad</string>
+    <string name="expiry_days">Subscription: expires %1$s · %2$d days left</string>
+    <string name="expiry_one_day">Subscription: expires %1$s · 1 day left!</string>
+    <string name="expiry_today">Subscription: expires today at %1$s!</string>
+    <string name="expiry_expired">Subscription expired on %1$s</string>
+    <string name="expiry_never">Subscription with no expiry date</string>
 
     <!-- Seguir viendo -->
-    <string name="continue_title">Seguir viendo</string>
-    <string name="continue_remaining_min">Quedan %1$d min</string>
-    <string name="continue_remaining_h">Quedan %1$d h %2$d min</string>
-    <string name="continue_remove_title">Quitar de «Seguir viendo»</string>
-    <string name="continue_remove_msg">¿Quitar «%1$s» de la lista?</string>
-    <string name="continue_remove">Quitar</string>
-    <string name="resume_title">¿Continuar donde lo dejaste?</string>
-    <string name="resume_from">Continuar desde %1$s</string>
-    <string name="resume_start">Desde el principio</string>
+    <string name="continue_title">Continue watching</string>
+    <string name="continue_remaining_min">%1$d min left</string>
+    <string name="continue_remaining_h">%1$d h %2$d min left</string>
+    <string name="continue_remove_title">Remove from “Continue watching”</string>
+    <string name="continue_remove_msg">Remove “%1$s” from the list?</string>
+    <string name="continue_remove">Remove</string>
+    <string name="resume_title">Continue where you left off?</string>
+    <string name="resume_from">Continue from %1$s</string>
+    <string name="resume_start">From the beginning</string>
 
     <!-- Reproductor -->
-    <string name="open_vlc">Abrir con VLC</string>
-    <string name="vlc_missing">VLC no está instalado. Búscalo en la tienda de aplicaciones.</string>
-    <string name="player_err_decoding">Este dispositivo no puede decodificar este vídeo (suele pasar con películas 4K o HEVC en aparatos que no son 4K).\n\nPrueba a abrirlo con VLC o busca la versión en HD/FHD.</string>
-    <string name="player_err_start">El canal no responde. Puede estar caído en este momento o el servidor va saturado.\n\nPrueba otra vez en unos segundos o elige otro canal.</string>
+    <string name="open_vlc">Open with VLC</string>
+    <string name="vlc_missing">VLC isn\'t installed. Look for it in the app store.</string>
+    <string name="player_err_decoding">This device can\'t decode this video (common with 4K or HEVC movies on non-4K devices).\n\nTry opening it with VLC or look for the HD/FHD version.</string>
+    <string name="player_err_start">The channel isn\'t responding. It may be down right now or the server is overloaded.\n\nTry again in a few seconds or choose another channel.</string>
 
     <!-- Pantalla de carga -->
-    <string name="loading_title">Preparando tu lista…</string>
-    <string name="loading_hint">La primera vez puede tardar un poco con listas grandes. Las siguientes veces se abre al momento.</string>
+    <string name="loading_title">Preparing your playlist…</string>
+    <string name="loading_hint">The first time may take a while with large playlists. After that it opens instantly.</string>
 
     <!-- Temporadas -->
-    <string name="season_fmt">Temporada %1$d</string>
-    <string name="season_other">Otros episodios</string>
+    <string name="season_fmt">Season %1$d</string>
+    <string name="season_other">Other episodes</string>
+    <!-- Etiqueta corta de episodio: temporada, número (Seasons.kt la reconoce) -->
+    <string name="episode_label">S%1$d · E%2$02d</string>
 
-    <!-- Idioma -->
-    <string name="lang_title">Ver solo un idioma</string>
-    <string name="lang_all">Todos los idiomas</string>
-    <string name="lang_all_short">Todos</string>
+    <!-- Idioma del contenido -->
+    <string name="lang_title">Show only one language</string>
+    <string name="lang_all">All languages</string>
+    <string name="lang_all_short">All</string>
     <string name="lang_button_fmt">🌐 %1$s</string>
+    <string name="lang_es">Spanish (Spain)</string>
+    <string name="lang_lat">Latin American Spanish (includes Mexico)</string>
+    <string name="lang_mx">Mexico</string>
+    <string name="lang_en">English (includes UK, US and Canada)</string>
+    <string name="lang_uk">United Kingdom</string>
+    <string name="lang_us">United States</string>
+    <string name="lang_ca">Canada</string>
+    <string name="lang_vose">Original version with subtitles</string>
+    <string name="lang_multi">Several languages</string>
+    <string name="lang_fr">French</string>
+    <string name="lang_de">German</string>
+    <string name="lang_it">Italian</string>
+    <string name="lang_pt">Portuguese</string>
+    <string name="lang_br">Brazil</string>
+    <string name="lang_ar">Arabic</string>
+    <string name="lang_tr">Turkish</string>
+    <string name="lang_nl">Dutch</string>
+    <string name="lang_pl">Polish</string>
+    <string name="lang_ro">Romanian</string>
+    <string name="lang_al">Albanian</string>
+    <string name="lang_gr">Greek</string>
+    <string name="lang_ru">Russian</string>
 
     <!-- Ajustes -->
-    <string name="settings_title">Ajustes</string>
-    <string name="settings_parental">Control parental (PIN y grupos bloqueados)</string>
-    <string name="settings_afr_on">Ajuste automático de imagen (AFR): Activado</string>
-    <string name="settings_afr_off">Ajuste automático de imagen (AFR): Desactivado</string>
-    <string name="settings_afr_enabled">AFR activado: la tele se adaptará a cada vídeo para evitar tirones. Al empezar un vídeo la pantalla puede quedarse en negro un segundo. Si en esta tele la imagen se congela, desactívalo.</string>
-    <string name="settings_afr_disabled">AFR desactivado.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_parental">Parental controls (PIN and blocked groups)</string>
+    <string name="settings_afr_on">Automatic frame rate (AFR): On</string>
+    <string name="settings_afr_off">Automatic frame rate (AFR): Off</string>
+    <string name="settings_afr_enabled">AFR on: the TV will adapt to each video to avoid stutter. The screen may go black for a second when a video starts. If the picture freezes on this TV, turn it off.</string>
+    <string name="settings_afr_disabled">AFR off.</string>
 
     <!-- Zapping y episodios -->
-    <string name="next_title_fmt">Siguiente episodio en %1$d s</string>
-    <string name="next_now">Ver ahora</string>
-    <string name="zap_not_found">No hay ningún canal con el número %1$d</string>
-    <string name="zap_previous">↩  Canal anterior</string>
-    <string name="player_err_frozen">La imagen de este canal se queda congelada en este aparato (el sonido sí llega). Suele deberse a que la tele no es capaz de decodificar este formato de vídeo.\n\nPrueba a abrirlo con VLC o elige otra calidad del mismo canal.</string>
-    <string name="player_err_detail">Detalle técnico: %1$s</string>
-    <string name="player_err_no_answer">sin respuesta del servidor</string>
-    <string name="recent_searches">🕘 Recientes:</string>
+    <string name="next_title_fmt">Next episode in %1$d s</string>
+    <string name="next_now">Watch now</string>
+    <string name="zap_not_found">There is no channel number %1$d</string>
+    <string name="zap_previous">↩  Previous channel</string>
+    <string name="player_err_frozen">This channel\'s picture freezes on this device (the sound does arrive). It\'s usually because the TV can\'t decode this video format.\n\nTry opening it with VLC or choose another quality of the same channel.</string>
+    <string name="player_err_detail">Technical detail: %1$s</string>
+    <string name="player_err_no_answer">no response from the server</string>
+    <string name="recent_searches">🕘 Recent:</string>
 
     <!-- Ficha de película -->
-    <string name="detail_play">▶  Ver</string>
-    <string name="detail_continue">▶  Continuar (%1$s)</string>
-    <string name="detail_fav_add">☆  Favorito</string>
-    <string name="detail_fav_remove">★  En favoritos</string>
+    <string name="detail_play">▶  Watch</string>
+    <string name="detail_continue">▶  Continue (%1$s)</string>
+    <string name="detail_fav_add">☆  Favorite</string>
+    <string name="detail_fav_remove">★  In favorites</string>
     <string name="detail_minutes">%1$d min</string>
     <string name="detail_hours">%1$d h %2$d min</string>
-    <string name="detail_director">Dirección: %1$s</string>
-    <string name="detail_cast">Reparto: %1$s</string>
-    <string name="detail_4k_warn">⚠ Este aparato no puede reproducir 4K (le falta el decodificador). Elige una versión HD de abajo.</string>
-    <string name="detail_versions">Otras versiones</string>
-    <string name="detail_4k_confirm_title">Película en 4K</string>
-    <string name="detail_4k_confirm">Este aparato no puede reproducir 4K y es probable que no se vea. ¿Intentarlo igualmente?</string>
-    <string name="detail_4k_try">Intentarlo</string>
-    <string name="detail_recommended">recomendada</string>
-    <string name="detail_no_info">Sin sinopsis disponible.</string>
+    <string name="detail_director">Director: %1$s</string>
+    <string name="detail_cast">Cast: %1$s</string>
+    <string name="detail_4k_warn">⚠ This device can\'t play 4K (it lacks the decoder). Choose an HD version below.</string>
+    <string name="detail_versions">Other versions</string>
+    <string name="detail_4k_confirm_title">4K movie</string>
+    <string name="detail_4k_confirm">This device can\'t play 4K and it probably won\'t work. Try anyway?</string>
+    <string name="detail_4k_try">Try it</string>
+    <string name="detail_recommended">recommended</string>
+    <string name="detail_no_info">No synopsis available.</string>
     <!-- Canales agrupados -->
-    <string name="quality_title">%1$s · elige calidad</string>
-    <string name="settings_group_on">Agrupar canales repetidos (SD/HD/FHD): Sí</string>
-    <string name="settings_group_off">Agrupar canales repetidos (SD/HD/FHD): No</string>
+    <string name="quality_title">%1$s · choose quality</string>
+    <string name="settings_group_on">Group repeated channels (SD/HD/FHD): Yes</string>
+    <string name="settings_group_off">Group repeated channels (SD/HD/FHD): No</string>
     <string name="quality_normal">Normal</string>
 
     <!-- Motor VLC -->
-    <string name="try_vlc">Probar con VLC</string>
-    <string name="engine_switching">Cambiando al motor VLC…</string>
-    <string name="engine_vlc_badge">Motor VLC</string>
-    <string name="engine_title">Motor de reproducción</string>
-    <string name="engine_auto">Automático (recomendado): VLC solo si el principal falla</string>
-    <string name="engine_vlc">Siempre VLC</string>
-    <string name="engine_exo">Solo el motor principal</string>
-    <string name="settings_engine_fmt">Motor de reproducción: %1$s</string>
-    <string name="engine_auto_short">Automático</string>
-    <string name="engine_vlc_short">Siempre VLC</string>
-    <string name="engine_exo_short">Solo principal</string>
-    <string name="vlc_paused">⏸  Pausa</string>
-    <string name="vlc_playing">▶  Reproduciendo</string>
-    <string name="remote_refresh">⟳  Comprobar ahora</string>
-    <string name="remote_still_empty">Todavía no hay ninguna lista asignada en el panel.</string>
+    <string name="try_vlc">Try with VLC</string>
+    <string name="engine_switching">Switching to the VLC engine…</string>
+    <string name="engine_vlc_badge">VLC engine</string>
+    <string name="engine_title">Playback engine</string>
+    <string name="engine_auto">Automatic (recommended): VLC only if the main one fails</string>
+    <string name="engine_vlc">Always VLC</string>
+    <string name="engine_exo">Main engine only</string>
+    <string name="settings_engine_fmt">Playback engine: %1$s</string>
+    <string name="engine_auto_short">Automatic</string>
+    <string name="engine_vlc_short">Always VLC</string>
+    <string name="engine_exo_short">Main only</string>
+    <string name="vlc_paused">⏸  Paused</string>
+    <string name="vlc_playing">▶  Playing</string>
+    <string name="remote_refresh">⟳  Check now</string>
+    <string name="remote_still_empty">There is still no playlist assigned in the panel.</string>
 
     <!-- Audio -->
     <string name="audio_title">Audio</string>
-    <string name="audio_track_fmt">Pista %1$d</string>
-    <string name="audio_only_one">Este contenido solo trae una pista de audio</string>
-    <string name="audio_none">Aún no hay pistas de audio (espera a que empiece)</string>
-    <string name="audio_radio_add">📻  Poner una radio con esta imagen…</string>
-    <string name="audio_radio_on">📻  Radio: %1$s · retraso %2$d s (ajustar)</string>
-    <string name="audio_radio_off">✕  Quitar la radio (volver al sonido del canal)</string>
-    <string name="audio_radio_pick">Elige una radio</string>
-    <string name="audio_radio_none">No se ha encontrado ninguna emisora</string>
-    <string name="audio_radio_search">Buscar emisora (COPE, SER, Onda Cero…)</string>
-    <string name="audio_radio_loading">Buscando emisoras…</string>
-    <string name="audio_radio_starting">Radio: %1$s. Ajusta el retraso hasta que vaya a la par.</string>
-    <string name="audio_radio_failed">La radio no responde</string>
-    <string name="audio_delay_title">Retraso de la radio</string>
-    <string name="audio_delay_help">La radio suele ir por delante de la imagen. Súbele el retraso hasta que el gol se oiga cuando se ve.</string>
+    <string name="audio_stereo">Stereo</string>
+    <string name="audio_track_fmt">Track %1$d</string>
+    <string name="audio_only_one">This content has only one audio track</string>
+    <string name="audio_none">No audio tracks yet (wait for it to start)</string>
+    <string name="audio_radio_add">📻  Play a radio over this picture…</string>
+    <string name="audio_radio_on">📻  Radio: %1$s · delay %2$d s (adjust)</string>
+    <string name="audio_radio_off">✕  Remove the radio (back to the channel\'s sound)</string>
+    <string name="audio_radio_pick">Choose a radio</string>
+    <string name="audio_radio_none">No stations found</string>
+    <string name="audio_radio_search">Search station (COPE, SER, Onda Cero…)</string>
+    <string name="audio_radio_loading">Searching stations…</string>
+    <string name="audio_radio_starting">Radio: %1$s. Adjust the delay until it matches.</string>
+    <string name="audio_radio_failed">The radio isn\'t responding</string>
+    <string name="audio_delay_title">Radio delay</string>
+    <string name="audio_delay_help">The radio is usually ahead of the picture. Raise the delay until you hear the goal when you see it.</string>
     <string name="audio_delay_value">%1$d s</string>
     <string name="audio_minus_5">−5 s</string>
     <string name="audio_minus_1">−1 s</string>
@@ -343,13 +398,78 @@ Tus listas y datos se guardan solo en este aparato.</string>
 
     <!-- DNS -->
     <string name="settings_dns_fmt">DNS: %1$s</string>
-    <string name="dns_title">DNS (si la operadora bloquea el servidor)</string>
-    <string name="dns_auto">Automático (recomendado): el de la operadora y, si bloquea, uno seguro</string>
-    <string name="dns_system">De tu operadora</string>
+    <string name="dns_title">DNS (if your Internet provider blocks the server)</string>
+    <string name="dns_auto">Automatic (recommended): your provider\'s and, if it blocks, a secure one</string>
+    <string name="dns_system">From your Internet provider</string>
     <string name="dns_cloudflare">Cloudflare (1.1.1.1)</string>
     <string name="dns_google">Google (8.8.8.8)</string>
     <string name="dns_quad9">Quad9 (9.9.9.9)</string>
-    <string name="dns_changed">DNS cambiado. Se aplica a las próximas conexiones; si algo seguía fallando, vuelve a cargar la lista.</string>
-    <string name="version_fmt">Versión %1$s</string>
-    <string name="sub_track_set">Subtítulos: %1$s</string>
+    <string name="dns_changed">DNS changed. It applies to new connections; if something was failing, load the playlist again.</string>
+    <string name="version_fmt">Version %1$s</string>
+    <string name="sub_track_set">Subtitles: %1$s</string>
+
+    <!-- Tema e idioma de la app -->
+    <string name="settings_theme_fmt">Theme: %1$s</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_cine">Cinema</string>
+    <string name="theme_night">Blue night</string>
+    <string name="theme_contrast">High contrast</string>
+    <string name="settings_applang_fmt">Language (idioma): %1$s</string>
+    <string name="applang_title">App language</string>
+    <string name="applang_auto">Same as the device</string>
+    <string name="applang_es" translatable="false">Español</string>
+    <string name="applang_en" translatable="false">English</string>
+
+    <!-- Salir -->
+    <string name="exit_title">Do you want to exit?</string>
+    <string name="exit_message">The app will close.</string>
+    <string name="exit_confirm">Exit</string>
+
+    <!-- Guía inicial -->
+    <string name="guide_skip">Skip</string>
+    <string name="guide_prev">Back</string>
+    <string name="guide_next">Next</string>
+    <string name="guide_done">Start</string>
+    <string name="guide_step_fmt">%1$d of %2$d</string>
+    <string name="guide1_title">Add your playlist</string>
+    <string name="guide1_text">Choose how to load it: an M3U address, a file or your Xtream account.\n\nYou only do it once. To use another one, select “Change playlist” on the home screen.</string>
+    <string name="guide1_text_panel">Your playlist is assigned from the web panel: tell the administrator your device ID and it will load by itself.\n\nYou can also add one by hand: M3U address, file or Xtream account.</string>
+    <string name="guide2_title">Find and save what you like</string>
+    <string name="guide2_text">In each section you have groups, search and a language filter.\n\nHold OK (or your finger) on a channel, movie or series to save it to Favorites.</string>
+    <string name="guide3_title">While you watch</string>
+    <string name="guide3_text">With the remote, on live TV:\n▲ ▼: change channel\nOK or ◀: channel list\n▶: previous channel\nMenu: audio and subtitles\n\nOn a phone, tap the screen to see the controls.</string>
+    <string name="guide4_title">Make it yours</string>
+    <string name="guide4_text">In Settings you can change the theme and language, and set a PIN to block content.\n\nThis guide and the frequently asked questions are in Settings → Help.</string>
+
+    <!-- Ayuda (preguntas y respuestas, en el mismo orden) -->
+    <string name="settings_help">Help and quick guide</string>
+    <string name="help_title">Help</string>
+    <string name="help_guide">▶  See the quick guide</string>
+    <string name="help_back">Back</string>
+    <string-array name="help_questions">
+        <item>A channel won\'t play</item>
+        <item>My playlist won\'t load</item>
+        <item>There is picture but no sound</item>
+        <item>How do I save favorites?</item>
+        <item>How do I block content for children?</item>
+        <item>How do I turn on subtitles?</item>
+        <item>I only want to see one language</item>
+    </string-array>
+    <string-array name="help_answers">
+        <item>Try another channel first. If the others work, that one is probably down on your provider\'s server.\n\nIf several fail, go to Settings → Playback engine and choose “Always VLC”. Also check that your account isn\'t in use on another device: many allow only one connection.</item>
+        <item>Check that the address is complete and starts with http:// or https://. With Xtream, check the server, port, username and password.\n\nIf everything is right, try another option in Settings → DNS, or ask your provider whether the account is still active.</item>
+        <item>Open the audio menu in the player and choose another track.\n\nIf it stays the same, go to Settings → Playback engine and choose “Always VLC”.</item>
+        <item>Hold OK (or your finger) on a channel, movie or series. Do the same to remove it.\n\nYou\'ll find them all under Favorites on the home screen.</item>
+        <item>Go to Settings → Parental controls and create a PIN. Groups with adult content are blocked automatically.\n\nTo block another group, open its section and hold OK on the group name.</item>
+        <item>In the player, show the controls and open the subtitles button. You can change size, color and sync.\n\nThey only appear if the video includes them.</item>
+        <item>Open Live TV, Movies or Series and use the 🌐 button to choose the language. To see everything again, choose “All languages”.</item>
+    </string-array>
+
+    <!-- Valorar y sugerencias (solo Google Play) -->
+    <string name="rate_app">Rate the app</string>
+    <string name="feedback_send">Send suggestions</string>
+    <string name="feedback_subject">Retro Player suggestions (version %1$s)</string>
+    <string name="feedback_no_mail">Write to us at:\n\n%1$s</string>
+    <string name="feedback_email" translatable="false">cucla.info@gmail.com</string>
+    <string name="open_failed">Couldn\'t open Google Play on this device.</string>
 </resources>

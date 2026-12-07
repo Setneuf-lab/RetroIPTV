@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import coil.load
@@ -29,7 +28,7 @@ import kotlinx.coroutines.withContext
  * Ficha de una película antes de verla: carátula, año, duración, nota, sinopsis y reparto,
  * con "Ver" / "Continuar" y favoritos.
  */
-class DetailActivity : AppCompatActivity() {
+class DetailActivity : BaseActivity() {
 
     private lateinit var b: ActivityDetailBinding
     private lateinit var queue: List<Channel>
@@ -53,7 +52,7 @@ class DetailActivity : AppCompatActivity() {
         b.textTitle.text = name
         b.textQuality.isVisible = quality != null
         b.textQuality.text = quality.orEmpty()
-        b.textMeta.text = movie.group
+        b.textMeta.text = com.ale.cineiptv.util.Texts.group(movie.group)
         b.imagePoster.load(movie.logo) { crossfade(false); error(R.drawable.ic_placeholder) }
 
         b.btnPlay.setOnClickListener { playChecked(fromStart = false) }

@@ -73,25 +73,7 @@ Con esa cuenta, la compra sale como "pedido de prueba" y no se cobra.
 
 ## 4. Ficha de Play Store (*Crecer → Presencia en Play Store → Ficha principal*)
 
-- **Descripción breve** (80 máx.):
-  `Reproductor de tus propias listas M3U y Xtream, pensado para Android TV.`
-- **Descripción completa**:
-
-  > Retro Player es un reproductor para Android TV, TV Box y móvil con el que ves **tus propias listas**
-  > (M3U o Xtream Codes) en una interfaz sencilla, cómoda con el mando.
-  >
-  > • Directo, películas y series organizadas por grupos, con buscador que tolera acentos y erratas.
-  > • "Seguir viendo", favoritos e historial.
-  > • Subtítulos y pistas de audio, siguiente episodio automático y zapping por número.
-  > • Dos motores de vídeo: si un canal no arranca, prueba el otro solo.
-  > • Control parental con PIN.
-  > • Radio por internet de emisoras españolas.
-  >
-  > **Importante:** Retro Player NO incluye canales, películas ni ningún contenido. Necesitas una lista
-  > propia obtenida legalmente de tu proveedor. No estamos asociados con ningún proveedor de contenido.
-  >
-  > 7 días de prueba con todo incluido. Después, un único pago para siempre: sin suscripciones ni anuncios.
-
+- **Textos** (nombre, descripciones y novedades, en español e inglés): en [FICHA-TIENDA.md](FICHA-TIENDA.md).
 - **Icono**: `docs/play/icono-512.png` · **Gráfico destacado**: `docs/play/grafico-destacado-1024x500.png`
 - **Capturas** (mínimo 2 de móvil; para TV, 1920×1080 en *Android TV*): hazlas con pantallas **sin logos de cadenas**
   (menús, ajustes, buscador, ficha vacía) o tapando los logos. **Nunca** con canales reales,

@@ -1,5 +1,7 @@
 package com.ale.cineiptv.data
 
+import com.ale.cineiptv.R
+import com.ale.cineiptv.util.Texts
 import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
@@ -153,12 +155,12 @@ object PlaylistRepository {
             val request = try {
                 Request.Builder().url(url).header("User-Agent", userAgent).build()
             } catch (e: IllegalArgumentException) {
-                throw PlaylistException("La URL no es válida. Debe empezar por http:// o https://")
+                throw PlaylistException(Texts.get(R.string.xe_bad_url))
             }
             val tmp = tempFile(ctx)
             Network.client.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) throw PlaylistException(Network.httpErrorMessage(resp.code))
-                val body = resp.body ?: throw PlaylistException("El servidor devolvió una respuesta vacía.")
+                val body = resp.body ?: throw PlaylistException(Texts.get(R.string.xe_empty_response))
                 val total = body.contentLength()
                 body.byteStream().use { input -> copyWithProgress(input, tmp, total, onProgress) }
             }
@@ -174,7 +176,7 @@ object PlaylistRepository {
             } catch (e: Exception) {
                 null
             }
-            val input = opened ?: throw PlaylistException("No se pudo abrir el archivo. Vuelve a seleccionarlo.")
+            val input = opened ?: throw PlaylistException(Texts.get(R.string.xe_open_file))
             input.use { copyWithProgress(it, tmp, -1, onProgress) }
             parseAndCommit(ctx, tmp, onProgress)
         }
@@ -187,7 +189,7 @@ object PlaylistRepository {
                 return@withContext
             }
             val file = cacheFile(ctx)
-            if (!file.exists()) throw PlaylistException("No hay ninguna lista guardada.")
+            if (!file.exists()) throw PlaylistException(Texts.get(R.string.xe_no_saved))
             val bin = binFile(ctx)
             if (bin.exists() && bin.lastModified() >= file.lastModified()) {
                 clear()
@@ -198,7 +200,7 @@ object PlaylistRepository {
                 }
             }
             val channels = parseFile(file, onProgress)
-            if (channels.isEmpty()) throw PlaylistException("La lista guardada está vacía.")
+            if (channels.isEmpty()) throw PlaylistException(Texts.get(R.string.xe_saved_empty))
             writeBinSafe(bin, channels)
             commit(channels)
         }
@@ -218,7 +220,7 @@ object PlaylistRepository {
             try {
                 file.inputStream().use { M3uParser.parse(it, liveOnly = true) { n -> onProgress(Progress.Parsing(n)) } }
             } catch (e2: OutOfMemoryError) {
-                throw PlaylistException("La lista es demasiado grande para la memoria de este dispositivo, incluso cargando solo la TV en vivo.")
+                throw PlaylistException(Texts.get(R.string.xe_too_big_live))
             }
         }
     }
@@ -313,7 +315,7 @@ object PlaylistRepository {
         validateHeader(tmp)
         val channels = parseFile(tmp, onProgress)
         if (channels.isEmpty()) {
-            throw PlaylistException("La lista no contiene canales. Puede que la cuenta esté caducada o la URL sea incorrecta.")
+            throw PlaylistException(Texts.get(R.string.xe_no_channels))
         }
         // Guardamos como caché solo si es válida
         val cache = cacheFile(ctx)
@@ -328,17 +330,17 @@ object PlaylistRepository {
 
     /** Detecta respuestas que no son M3U (páginas HTML de error, JSON, vacío…). */
     private fun validateHeader(file: File) {
-        if (file.length() == 0L) throw PlaylistException("El servidor devolvió un archivo vacío (¿cuenta caducada?).")
+        if (file.length() == 0L) throw PlaylistException(Texts.get(R.string.xe_empty_file))
         val head = file.inputStream().use { s ->
             val buf = ByteArray(8192)
             val n = s.read(buf)
             if (n <= 0) "" else String(buf, 0, n, Charsets.UTF_8)
         }.lowercase()
         if (head.contains("<html") || head.contains("<!doctype")) {
-            throw PlaylistException("El servidor devolvió una página web en lugar de una lista. Revisa URL, usuario y contraseña.")
+            throw PlaylistException(Texts.get(R.string.xe_html))
         }
         if (!head.contains("#extm3u") && !head.contains("#extinf") && !head.contains("://")) {
-            throw PlaylistException("El contenido no parece una lista M3U válida.")
+            throw PlaylistException(Texts.get(R.string.xe_not_m3u))
         }
     }
 
@@ -400,7 +402,7 @@ object PlaylistRepository {
                 onProgress(Progress.Parsing(n))
             }
             if (liveList.isEmpty() && vodCats.isEmpty() && seriesCats.isEmpty()) {
-                throw PlaylistException("La cuenta no tiene contenido disponible.")
+                throw PlaylistException(Texts.get(R.string.xe_no_content))
             }
 
             commitXtream(creds, userAgent, login.account, liveCats, vodCats, seriesCats, liveList)
@@ -500,7 +502,7 @@ object PlaylistRepository {
             JSONObject(xtreamFile(ctx).readText())
         } catch (e: Exception) {
             xtreamFile(ctx).delete()
-            throw PlaylistException("La lista guardada está dañada. Vuelve a cargarla.")
+            throw PlaylistException(Texts.get(R.string.xe_saved_damaged))
         }
         fun cats(key: String): List<Category> {
             val arr = o.optJSONArray(key) ?: return emptyList()
@@ -515,7 +517,7 @@ object PlaylistRepository {
         val vod = cats("vod")
         val series = cats("series")
         if (liveList.isEmpty() && vod.isEmpty() && series.isEmpty()) {
-            throw PlaylistException("La lista guardada está vacía. Vuelve a cargarla.")
+            throw PlaylistException(Texts.get(R.string.xe_saved_empty_reload))
         }
         commitXtream(creds, o.optString("ua", Network.DEFAULT_UA), acc, cats("live"), vod, series, liveList)
     }
@@ -624,7 +626,7 @@ object PlaylistRepository {
         val list = try {
             XtreamApi.allVodStreams(creds, xtreamUa, names) { n -> indexProgress?.invoke(n) }
         } catch (e: OutOfMemoryError) {
-            throw PlaylistException("El catálogo de películas es demasiado grande para buscar en este dispositivo. Entra por categorías.")
+            throw PlaylistException(Texts.get(R.string.xe_movies_too_big))
         }
         writeBinSafe(file, list)
         return list
@@ -638,7 +640,7 @@ object PlaylistRepository {
         val list = try {
             XtreamApi.allSeries(creds, xtreamUa, names) { n -> indexProgress?.invoke(n) }
         } catch (e: OutOfMemoryError) {
-            throw PlaylistException("El catálogo de series es demasiado grande para buscar en este dispositivo. Entra por categorías.")
+            throw PlaylistException(Texts.get(R.string.xe_series_too_big))
         }
         writeShows(file, list)
         return list

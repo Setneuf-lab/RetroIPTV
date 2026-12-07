@@ -1,5 +1,7 @@
 package com.ale.cineiptv.data
 
+import com.ale.cineiptv.R
+import com.ale.cineiptv.util.Texts
 import android.util.JsonReader
 import android.util.JsonToken
 
@@ -79,7 +81,7 @@ object XtreamApi {
 
     class LoginResult(val account: XtreamAccount, val liveExt: String)
 
-    private const val NO_GROUP = "Sin categoría"
+    private const val NO_GROUP = Texts.NO_CATEGORY
 
     // ---------------------------------------------------------------- Peticiones
 
@@ -94,12 +96,12 @@ object XtreamApi {
         val request = try {
             Request.Builder().url(apiUrl(c, action, extra)).header("User-Agent", ua).build()
         } catch (e: IllegalArgumentException) {
-            throw PlaylistException("La dirección del servidor no es válida.")
+            throw PlaylistException(Texts.get(R.string.xe_bad_host))
         }
         Network.client.newCall(request).execute().use { resp ->
             if (resp.code == 404) throw notXtream() // no existe player_api.php
             if (!resp.isSuccessful) throw PlaylistException(Network.httpErrorMessage(resp.code))
-            val body = resp.body ?: throw PlaylistException("El servidor devolvió una respuesta vacía.")
+            val body = resp.body ?: throw PlaylistException(Texts.get(R.string.xe_empty_response))
             val reader = JsonReader(body.charStream())
             reader.isLenient = true
             return try {
@@ -116,7 +118,7 @@ object XtreamApi {
     }
 
     private fun notXtream() = NotXtreamException(
-        "El servidor no responde como un Xtream Codes. Revisa la dirección (http://servidor:puerto) y los datos."
+        Texts.get(R.string.xe_not_xtream)
     )
 
     // ---------------------------------------------------------------- Lectura tolerante
@@ -190,13 +192,13 @@ object XtreamApi {
             return@call LoginResult(XtreamAccount(status.ifBlank { "Active" }, exp, maxCons), "ts")
         }
         if (auth != "1" && auth != "true") {
-            throw PlaylistException("Usuario o contraseña incorrectos.")
+            throw PlaylistException(Texts.get(R.string.xe_bad_login))
         }
         if (status.equals("Expired", ignoreCase = true)) {
-            throw PlaylistException("La cuenta ha caducado. Contacta con tu proveedor.")
+            throw PlaylistException(Texts.get(R.string.xe_expired))
         }
         if (status.equals("Banned", ignoreCase = true) || status.equals("Disabled", ignoreCase = true)) {
-            throw PlaylistException("La cuenta está desactivada ($status).")
+            throw PlaylistException(Texts.get(R.string.xe_disabled, status))
         }
         // "ts" va mejor en la mayoría de cajas; si el servidor no lo permite, HLS.
         val ext = if (formats.isEmpty() || "ts" in formats) "ts" else "m3u8"
@@ -268,7 +270,7 @@ object XtreamApi {
             val ext = f["container_extension"]?.trim()?.takeIf { it.isNotEmpty() } ?: "mp4"
             list.add(
                 Channel(
-                    name = f["name"]?.trim().orEmpty().ifEmpty { "Película $id" },
+                    name = f["name"]?.trim().orEmpty().ifEmpty { Texts.get(R.string.movie_unnamed, id) },
                     url = c.movieUrl(id, ext),
                     group = groupOf(f["category_id"]),
                     logo = f["stream_icon"].http(),
@@ -407,7 +409,7 @@ object XtreamApi {
                 }
                 r.endObject()
                 val epId = id ?: return
-                val label = "T%d · E%02d".format(season, num)
+                val label = Texts.get(R.string.episode_label, season, num)
                 val name = when {
                     title.isEmpty() -> label
                     Regex("""(?i)S\d+\s*E\d+""").containsMatchIn(title) -> title

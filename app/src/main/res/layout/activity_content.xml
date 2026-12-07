@@ -9,7 +9,7 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_cinema" />
+        android:src="?attr/c_backdrop" />
 
     <View
         android:layout_width="match_parent"
@@ -43,7 +43,7 @@
                 android:id="@+id/textCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/amber"
+                android:textColor="?attr/c_amber"
                 android:textSize="15sp" />
         </LinearLayout>
 
@@ -68,8 +68,8 @@
                 android:inputType="text|textNoSuggestions"
                 android:maxLines="1"
                 android:paddingHorizontal="18dp"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
+                android:textColor="?attr/c_text_primary"
+                android:textColorHint="?attr/c_text_muted"
                 android:textSize="16sp" />
 
             <Button
@@ -118,7 +118,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:text="@string/recent_searches"
-                android:textColor="@color/text_muted"
+                android:textColor="?attr/c_text_muted"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -148,7 +148,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:text="@string/empty_results"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/c_text_secondary"
                 android:textSize="17sp"
                 android:visibility="gone" />
         </FrameLayout>

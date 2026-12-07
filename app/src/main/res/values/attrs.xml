@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores que cambian con el tema elegido (Ajustes → Tema). En layouts y fondos se usa ?attr/c_…, nunca @color/… -->
+<resources>
+    <attr name="c_bg_deep" format="color" />
+    <attr name="c_surface" format="color" />
+    <attr name="c_surface_high" format="color" />
+    <attr name="c_surface_glass" format="color" />
+    <attr name="c_outline" format="color" />
+    <attr name="c_amber" format="color" />
+    <attr name="c_amber_light" format="color" />
+    <attr name="c_amber_dim" format="color" />
+    <attr name="c_amber_faint" format="color" />
+    <attr name="c_on_amber" format="color" />
+    <attr name="c_text_primary" format="color" />
+    <attr name="c_text_secondary" format="color" />
+    <attr name="c_text_muted" format="color" />
+    <attr name="c_error_soft" format="color" />
+    <attr name="c_warn" format="color" />
+    <attr name="c_danger" format="color" />
+    <attr name="c_ok_soft" format="color" />
+    <attr name="c_focus_top" format="color" />
+    <attr name="c_focus_bottom" format="color" />
+    <attr name="c_card_top" format="color" />
+    <attr name="c_card_bottom" format="color" />
+    <attr name="c_hairline" format="color" />
+    <attr name="c_hairline_soft" format="color" />
+    <attr name="c_accent_line" format="color" />
+    <attr name="c_accent_strong" format="color" />
+    <attr name="c_item" format="color" />
+    <attr name="c_player_bg" format="color" />
+    <attr name="c_player_panel" format="color" />
+    <attr name="c_scrim_top" format="color" />
+    <attr name="c_scrim_mid" format="color" />
+    <attr name="c_scrim_bottom" format="color" />
+    <attr name="c_veil_top" format="color" />
+    <attr name="c_veil_bottom" format="color" />
+    <attr name="c_backdrop" format="reference" />
+</resources>

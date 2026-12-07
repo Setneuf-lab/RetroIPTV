@@ -15,6 +15,7 @@ class RetroApp : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        com.ale.cineiptv.util.Texts.init(this)
         com.ale.cineiptv.data.SmartDns.mode = com.ale.cineiptv.data.Prefs(this).dnsMode
     }
 

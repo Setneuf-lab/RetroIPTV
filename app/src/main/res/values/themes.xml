@@ -2,27 +2,138 @@
 <resources>
 
     <style name="Theme.Cine" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/amber</item>
-        <item name="colorOnPrimary">@color/on_amber</item>
-        <item name="colorPrimaryContainer">@color/amber_dim</item>
-        <item name="colorOnPrimaryContainer">@color/amber_light</item>
-        <item name="colorSecondary">@color/amber_light</item>
-        <item name="colorOnSecondary">@color/on_amber</item>
-        <item name="colorSecondaryContainer">@color/amber_dim</item>
-        <item name="colorOnSecondaryContainer">@color/amber_light</item>
-        <item name="colorSurface">@color/surface</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
-        <item name="colorSurfaceContainerHigh">@color/surface_high</item>
-        <item name="colorOutline">@color/outline</item>
-        <item name="colorError">@color/error_soft</item>
-        <item name="android:colorBackground">@color/bg_deep</item>
-        <item name="android:windowBackground">@color/bg_deep</item>
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <!-- Tema "Cine" (el de siempre). Los demás solo cambian estos colores: ver Overlay.Cine.* -->
+        <item name="c_bg_deep">@color/bg_deep</item>
+        <item name="c_surface">@color/surface</item>
+        <item name="c_surface_high">@color/surface_high</item>
+        <item name="c_surface_glass">@color/surface_glass</item>
+        <item name="c_outline">@color/outline</item>
+        <item name="c_amber">@color/amber</item>
+        <item name="c_amber_light">@color/amber_light</item>
+        <item name="c_amber_dim">@color/amber_dim</item>
+        <item name="c_amber_faint">@color/amber_faint</item>
+        <item name="c_on_amber">@color/on_amber</item>
+        <item name="c_text_primary">@color/text_primary</item>
+        <item name="c_text_secondary">@color/text_secondary</item>
+        <item name="c_text_muted">@color/text_muted</item>
+        <item name="c_error_soft">@color/error_soft</item>
+        <item name="c_warn">@color/warn</item>
+        <item name="c_danger">@color/danger</item>
+        <item name="c_ok_soft">@color/ok_soft</item>
+        <item name="c_focus_top">#59E0A04A</item>
+        <item name="c_focus_bottom">#26E0A04A</item>
+        <item name="c_card_top">#D926221E</item>
+        <item name="c_card_bottom">#D9141210</item>
+        <item name="c_hairline">#33F3EDE4</item>
+        <item name="c_hairline_soft">#1AF3EDE4</item>
+        <item name="c_accent_line">#66E0A04A</item>
+        <item name="c_accent_strong">#E6E0A04A</item>
+        <item name="c_item">#B31A1714</item>
+        <item name="c_player_bg">#CC0D0B09</item>
+        <item name="c_player_panel">#EB0D0B09</item>
+        <item name="c_scrim_top">#73000000</item>
+        <item name="c_scrim_mid">#99080605</item>
+        <item name="c_scrim_bottom">#E6080605</item>
+        <item name="c_veil_top">#CC0D0B09</item>
+        <item name="c_veil_bottom">#F20D0B09</item>
+        <item name="c_backdrop">@drawable/bg_cinema</item>
+
+        <item name="colorPrimary">?attr/c_amber</item>
+        <item name="colorOnPrimary">?attr/c_on_amber</item>
+        <item name="colorPrimaryContainer">?attr/c_amber_dim</item>
+        <item name="colorOnPrimaryContainer">?attr/c_amber_light</item>
+        <item name="colorSecondary">?attr/c_amber_light</item>
+        <item name="colorOnSecondary">?attr/c_on_amber</item>
+        <item name="colorSecondaryContainer">?attr/c_amber_dim</item>
+        <item name="colorOnSecondaryContainer">?attr/c_amber_light</item>
+        <item name="colorSurface">?attr/c_surface</item>
+        <item name="colorOnSurface">?attr/c_text_primary</item>
+        <item name="colorOnSurfaceVariant">?attr/c_text_secondary</item>
+        <item name="colorSurfaceContainerHigh">?attr/c_surface_high</item>
+        <item name="colorOutline">?attr/c_outline</item>
+        <item name="colorError">?attr/c_error_soft</item>
+        <item name="android:colorBackground">?attr/c_bg_deep</item>
+        <item name="android:windowBackground">?attr/c_bg_deep</item>
+        <item name="android:textColorPrimary">?attr/c_text_primary</item>
+        <item name="android:textColorSecondary">?attr/c_text_secondary</item>
         <item name="materialButtonStyle">@style/Widget.Cine.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.Cine.Button.Outlined</item>
         <item name="textInputStyle">@style/Widget.Cine.TextInput</item>
+    </style>
+
+    <!-- Temas elegibles: AppTheme los aplica encima del tema base en cada pantalla -->
+    <style name="Overlay.Cine.Night" parent="">
+        <item name="c_bg_deep">#FF080D16</item>
+        <item name="c_surface">#FF121A28</item>
+        <item name="c_surface_high">#FF1B2638</item>
+        <item name="c_surface_glass">#D9121A28</item>
+        <item name="c_outline">#FF2B3A52</item>
+        <item name="c_amber">#FF5AA9F0</item>
+        <item name="c_amber_light">#FF9CCDF9</item>
+        <item name="c_amber_dim">#335AA9F0</item>
+        <item name="c_amber_faint">#1F5AA9F0</item>
+        <item name="c_on_amber">#FF06121F</item>
+        <item name="c_text_primary">#FFEAF1FA</item>
+        <item name="c_text_secondary">#FF9DAEC4</item>
+        <item name="c_text_muted">#FF74859B</item>
+        <item name="c_error_soft">#FFF08D7C</item>
+        <item name="c_warn">#FFF2B33D</item>
+        <item name="c_danger">#FFF2705E</item>
+        <item name="c_ok_soft">#FF8FD0A0</item>
+        <item name="c_focus_top">#595AA9F0</item>
+        <item name="c_focus_bottom">#265AA9F0</item>
+        <item name="c_card_top">#D91B2638</item>
+        <item name="c_card_bottom">#D90D131E</item>
+        <item name="c_hairline">#33EAF1FA</item>
+        <item name="c_hairline_soft">#1AEAF1FA</item>
+        <item name="c_accent_line">#665AA9F0</item>
+        <item name="c_accent_strong">#E65AA9F0</item>
+        <item name="c_item">#B3121A28</item>
+        <item name="c_player_bg">#CC080D16</item>
+        <item name="c_player_panel">#EB080D16</item>
+        <item name="c_scrim_top">#73000000</item>
+        <item name="c_scrim_mid">#9904080F</item>
+        <item name="c_scrim_bottom">#E604080F</item>
+        <item name="c_veil_top">#CC080D16</item>
+        <item name="c_veil_bottom">#F2080D16</item>
+        <item name="c_backdrop">@drawable/bg_cinema_night</item>
+    </style>
+
+    <style name="Overlay.Cine.Contrast" parent="">
+        <item name="c_bg_deep">#FF000000</item>
+        <item name="c_surface">#FF000000</item>
+        <item name="c_surface_high">#FF1A1A1A</item>
+        <item name="c_surface_glass">#FF000000</item>
+        <item name="c_outline">#FFFFFFFF</item>
+        <item name="c_amber">#FFFFE600</item>
+        <item name="c_amber_light">#FFFFF380</item>
+        <item name="c_amber_dim">#66FFE600</item>
+        <item name="c_amber_faint">#40FFE600</item>
+        <item name="c_on_amber">#FF000000</item>
+        <item name="c_text_primary">#FFFFFFFF</item>
+        <item name="c_text_secondary">#FFFFFFFF</item>
+        <item name="c_text_muted">#FFE0E0E0</item>
+        <item name="c_error_soft">#FFFF9E8F</item>
+        <item name="c_warn">#FFFFC400</item>
+        <item name="c_danger">#FFFF8A7A</item>
+        <item name="c_ok_soft">#FF9CFF9C</item>
+        <item name="c_focus_top">#80FFE600</item>
+        <item name="c_focus_bottom">#66FFE600</item>
+        <item name="c_card_top">#FF000000</item>
+        <item name="c_card_bottom">#FF000000</item>
+        <item name="c_hairline">#FFFFFFFF</item>
+        <item name="c_hairline_soft">#99FFFFFF</item>
+        <item name="c_accent_line">#FFFFE600</item>
+        <item name="c_accent_strong">#FFFFE600</item>
+        <item name="c_item">#FF000000</item>
+        <item name="c_player_bg">#F2000000</item>
+        <item name="c_player_panel">#FF000000</item>
+        <item name="c_scrim_top">#FF000000</item>
+        <item name="c_scrim_mid">#FF000000</item>
+        <item name="c_scrim_bottom">#FF000000</item>
+        <item name="c_veil_top">#FF000000</item>
+        <item name="c_veil_bottom">#FF000000</item>
+        <item name="c_backdrop">@drawable/bg_plain</item>
     </style>
 
     <style name="Theme.Cine.Player" parent="Theme.Cine">
@@ -33,7 +144,7 @@
     <!-- Botón principal ámbar; se ilumina al recibir el foco del mando -->
     <style name="Widget.Cine.Button" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/btn_filled_bg</item>
-        <item name="android:textColor">@color/on_amber</item>
+        <item name="android:textColor">?attr/c_on_amber</item>
         <item name="android:textSize">16sp</item>
         <item name="android:minHeight">56dp</item>
         <item name="cornerRadius">12dp</item>
@@ -45,7 +156,7 @@
         <item name="backgroundTint">@color/btn_outline_bg</item>
         <item name="strokeColor">@color/btn_outline_stroke</item>
         <item name="strokeWidth">2dp</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/c_text_primary</item>
         <item name="android:textSize">15sp</item>
         <item name="android:minHeight">52dp</item>
         <item name="cornerRadius">12dp</item>
@@ -64,26 +175,26 @@
 
     <style name="Widget.Cine.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxStrokeColor">@color/input_stroke</item>
-        <item name="hintTextColor">@color/amber</item>
+        <item name="hintTextColor">?attr/c_amber</item>
         <item name="boxCornerRadiusTopStart">12dp</item>
         <item name="boxCornerRadiusTopEnd">12dp</item>
         <item name="boxCornerRadiusBottomStart">12dp</item>
         <item name="boxCornerRadiusBottomEnd">12dp</item>
-        <item name="boxBackgroundColor">@color/surface_glass</item>
+        <item name="boxBackgroundColor">?attr/c_surface_glass</item>
     </style>
 
     <!-- Estilo base de textos (los nombres con punto heredan de él) -->
     <style name="Text.Cine" parent="" />
 
     <style name="Text.Cine.Title">
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/c_text_primary</item>
         <item name="android:fontFamily">serif</item>
         <item name="android:letterSpacing">0.18</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Text.Cine.Label">
-        <item name="android:textColor">@color/amber</item>
+        <item name="android:textColor">?attr/c_amber</item>
         <item name="android:textSize">12sp</item>
         <item name="android:letterSpacing">0.15</item>
         <item name="android:fontFamily">sans-serif-medium</item>

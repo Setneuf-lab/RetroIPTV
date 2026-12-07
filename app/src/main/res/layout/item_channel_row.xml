@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
         android:gravity="center"
-        android:textColor="@color/amber"
+        android:textColor="?attr/c_amber"
         android:textSize="@dimen/row_number_size" />
 
     <ImageView
@@ -39,7 +39,7 @@
         android:ellipsize="end"
         android:lineSpacingMultiplier="0.95"
         android:maxLines="@integer/row_name_lines"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/c_text_primary"
         android:textSize="@dimen/row_text_size" />
 
     <!-- Calidad (HD, FHD, 4K…): siempre visible aunque el nombre se corte -->
@@ -53,7 +53,7 @@
         android:maxLines="1"
         android:paddingHorizontal="5dp"
         android:paddingVertical="1dp"
-        android:textColor="@color/amber_light"
+        android:textColor="?attr/c_amber_light"
         android:textSize="@dimen/row_quality_size"
         android:visibility="gone" />
 
@@ -66,6 +66,6 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:maxWidth="@dimen/row_group_max"
-        android:textColor="@color/text_muted"
+        android:textColor="?attr/c_text_muted"
         android:textSize="@dimen/row_sub_size" />
 </LinearLayout>

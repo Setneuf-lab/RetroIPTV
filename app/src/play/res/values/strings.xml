@@ -1,37 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos propios de la versión Google Play (sustituyen a los de src/main). -->
+<!-- Textos propios de la versión Google Play en inglés (sustituyen a los de src/main). Español en values-es. -->
 <resources>
-    <string name="app_name">Retro Player</string>
-    <string name="app_title">RETRO PLAYER</string>
-    <string name="app_tagline">Tu reproductor de listas</string>
+    <string name="app_name" translatable="false">Retro Player</string>
+    <string name="app_title" translatable="false">RETRO PLAYER</string>
+    <string name="app_tagline">Your playlist player</string>
 
     <!-- Textos neutros para la revisión de Play: el DNS es para cuando el servidor no carga, sin hablar de bloqueos -->
-    <string name="dns_title">DNS (si no carga el servidor de tu lista)</string>
-    <string name="dns_auto">Automático (recomendado): el de tu conexión y, si no responde, uno alternativo</string>
-    <string name="player_err_server_down">El servidor de tu lista no responde. Prueba en unos minutos.</string>
+    <string name="dns_title">DNS (if your playlist\'s server won\'t load)</string>
+    <string name="dns_auto">Automatic (recommended): your connection\'s and, if it doesn\'t respond, an alternative one</string>
+    <string name="player_err_server_down">Your playlist\'s server isn\'t responding. Try again in a few minutes.</string>
 
     <!-- Prueba de 7 días y versión completa (pago único) -->
     <plurals name="trial_days_left">
-        <item quantity="one">Prueba gratis: queda %d día</item>
-        <item quantity="other">Prueba gratis: quedan %d días</item>
+        <item quantity="one">Free trial: %d day left</item>
+        <item quantity="other">Free trial: %d days left</item>
     </plurals>
-    <string name="trial_over_short">Prueba terminada · Ajustes → Versión completa</string>
-    <string name="demo_free">Lista de demostración: gratis sin límite</string>
-    <string name="full_owned">Versión completa: activada ✓</string>
-    <string name="full_buy_fmt">Comprar versión completa (%1$s, para siempre)</string>
-    <string name="full_thanks">¡Gracias! La versión completa está activada.</string>
-    <string name="paywall_title">Versión completa</string>
+    <string name="trial_over_short">Trial ended · Settings → Full version</string>
+    <string name="demo_free">Demo playlist: free, no limit</string>
+    <string name="full_owned">Full version: active ✓</string>
+    <string name="full_buy_fmt">Buy full version (%1$s, forever)</string>
+    <string name="full_thanks">Thank you! The full version is active.</string>
+    <string name="paywall_title">Full version</string>
     <plurals name="paywall_trial_text">
-        <item quantity="one">Te queda %1$d día de prueba gratis con todo abierto.\n\nCuando quieras, desbloquea Retro Player para siempre con un único pago de %2$s. Sin suscripciones ni anuncios.</item>
-        <item quantity="other">Te quedan %1$d días de prueba gratis con todo abierto.\n\nCuando quieras, desbloquea Retro Player para siempre con un único pago de %2$s. Sin suscripciones ni anuncios.</item>
+        <item quantity="one">You have %1$d day of free trial left with everything unlocked.\n\nWhenever you like, unlock Retro Player forever with a single payment of %2$s. No subscriptions, no ads.</item>
+        <item quantity="other">You have %1$d days of free trial left with everything unlocked.\n\nWhenever you like, unlock Retro Player forever with a single payment of %2$s. No subscriptions, no ads.</item>
     </plurals>
-    <string name="paywall_over_title">Se acabó la prueba gratis</string>
-    <string name="paywall_over_text">Han pasado los 7 días de prueba. Para seguir viendo tus listas, desbloquea Retro Player para siempre con un único pago de %1$s.\n\nSin suscripciones ni anuncios. Si ya lo compraste con esta cuenta de Google, pulsa "Restaurar compra".</string>
-    <string name="paywall_buy_fmt">Comprar · %1$s pago único, de por vida</string>
-    <string name="paywall_restore">Restaurar compra</string>
-    <string name="paywall_later">Ahora no</string>
-    <string name="restore_none">No hay ninguna compra en esta cuenta de Google.</string>
-    <string name="billing_unavailable">No se puede conectar con Google Play. Comprueba la conexión e inténtalo de nuevo.</string>
-    <string name="billing_failed">No se pudo completar la compra. Inténtalo de nuevo.</string>
-    <string name="billing_pending">Pago pendiente: la versión completa se activará en cuanto se confirme.</string>
+    <string name="paywall_over_title">Your free trial has ended</string>
+    <string name="paywall_over_text">The 7-day trial is over. To keep watching your playlists, unlock Retro Player forever with a single payment of %1$s.\n\nNo subscriptions, no ads. If you already bought it with this Google account, select “Restore purchase”.</string>
+    <string name="paywall_buy_fmt">Buy · %1$s one-time payment, for life</string>
+    <string name="paywall_restore">Restore purchase</string>
+    <string name="paywall_later">Not now</string>
+    <string name="restore_none">There is no purchase on this Google account.</string>
+    <string name="billing_unavailable">Can\'t connect to Google Play. Check your connection and try again.</string>
+    <string name="billing_failed">The purchase couldn\'t be completed. Try again.</string>
+    <string name="billing_pending">Payment pending: the full version will activate as soon as it\'s confirmed.</string>
 </resources>
