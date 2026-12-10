@@ -26,6 +26,12 @@ abstract class BaseActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
     }
 
+    /** Al volver de Ajustes, si cambió el tema o el idioma se redibuja. */
+    override fun onResume() {
+        super.onResume()
+        refreshLook()
+    }
+
     /** Se cambió el tema o el idioma: esta pantalla se vuelve a dibujar. */
     protected fun refreshLook() {
         if (look != currentLook()) recreate()

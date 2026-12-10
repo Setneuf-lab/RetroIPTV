@@ -467,4 +467,29 @@
     <string name="feedback_subject">Sugerencias sobre Retro Player (versión %1$s)</string>
     <string name="feedback_no_mail">Escríbenos a:\n\n%1$s</string>
     <string name="open_failed">No se puede abrir Google Play en este aparato.</string>
+    <!-- Pantalla de Ajustes -->
+    <string name="set_sec_look">Apariencia</string>
+    <string name="set_sec_playback">Reproducción</string>
+    <string name="set_sec_network">Conexión</string>
+    <string name="set_sec_family">Familia</string>
+    <string name="set_sec_full">Versión completa</string>
+    <string name="set_sec_help">Ayuda</string>
+    <string name="set_theme">Tema</string>
+    <string name="set_lang">Idioma (language)</string>
+    <string name="set_parental">Control parental</string>
+    <string name="set_parental_desc">PIN y grupos bloqueados</string>
+    <string name="set_engine">Motor de reproducción</string>
+    <string name="set_engine_desc">VLC entra cuando un canal falla</string>
+    <string name="set_afr">Ajuste automático de imagen (AFR)</string>
+    <string name="set_afr_desc">Desactívalo si la imagen se congela</string>
+    <string name="set_group">Agrupar canales repetidos</string>
+    <string name="set_group_desc">Una fila por canal con sus versiones SD/HD/FHD</string>
+    <string name="set_dns">DNS</string>
+    <string name="set_dns_desc">Cámbialo si algún servidor no carga</string>
+    <string name="set_help">Ayuda y guía rápida</string>
+    <string name="set_help_desc">Preguntas frecuentes</string>
+    <string name="set_rate_desc">Deja tu valoración en Google Play</string>
+    <string name="set_feedback_desc">Cuéntanos qué mejorar</string>
+    <string name="set_on">Sí</string>
+    <string name="set_off">No</string>
 </resources>

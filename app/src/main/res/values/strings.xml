@@ -472,4 +472,29 @@
     <string name="feedback_no_mail">Write to us at:\n\n%1$s</string>
     <string name="feedback_email" translatable="false">cucla.info@gmail.com</string>
     <string name="open_failed">Couldn\'t open Google Play on this device.</string>
+    <!-- Pantalla de Ajustes -->
+    <string name="set_sec_look">Appearance</string>
+    <string name="set_sec_playback">Playback</string>
+    <string name="set_sec_network">Connection</string>
+    <string name="set_sec_family">Family</string>
+    <string name="set_sec_full">Full version</string>
+    <string name="set_sec_help">Help</string>
+    <string name="set_theme">Theme</string>
+    <string name="set_lang">Language (idioma)</string>
+    <string name="set_parental">Parental controls</string>
+    <string name="set_parental_desc">PIN and blocked groups</string>
+    <string name="set_engine">Playback engine</string>
+    <string name="set_engine_desc">VLC steps in when a channel fails</string>
+    <string name="set_afr">Automatic frame rate (AFR)</string>
+    <string name="set_afr_desc">Turn it off if the picture freezes</string>
+    <string name="set_group">Group repeated channels</string>
+    <string name="set_group_desc">One row per channel with its SD/HD/FHD versions</string>
+    <string name="set_dns">DNS</string>
+    <string name="set_dns_desc">Change it if a server fails to load</string>
+    <string name="set_help">Help and quick guide</string>
+    <string name="set_help_desc">Common questions</string>
+    <string name="set_rate_desc">Leave your rating on Google Play</string>
+    <string name="set_feedback_desc">Tell us what to improve</string>
+    <string name="set_on">On</string>
+    <string name="set_off">Off</string>
 </resources>

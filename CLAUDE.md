@@ -60,6 +60,7 @@ App Android / Android TV de IPTV para uso familiar. Las listas se gestionan desd
 - **ui/**
   - `MainActivity` — pantalla de carga, comprueba el panel (sondeo cada 20 s si no hay listas).
   - `HomeActivity` — inicio: caducidad, "Seguir viendo", ajustes (parental, AFR, agrupar calidades, motor, DNS), versión abajo a la derecha.
+  - `SettingsActivity` — Ajustes por secciones (Apariencia, Reproducción, Conexión, Familia, Versión completa, Ayuda), con icono y valor actual; dos columnas en tele/tablet horizontal.
   - `ContentActivity` — listas, búsqueda e historial, filtro de idioma, temporadas, agrupar calidades (`ChannelGroup`), favoritos por grupo.
   - `DetailActivity` — ficha de película; aviso 4K si el aparato no decodifica 4K y "Otras versiones".
   - `PlayerActivity` — Media3 1.6.1 (ExoPlayer + OkHttp + FFmpeg) con variantes .ts/.m3u8 y UA alternativo,

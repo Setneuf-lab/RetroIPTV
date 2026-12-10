@@ -2,7 +2,6 @@ package com.ale.cineiptv.ui
 
 import com.ale.cineiptv.BuildConfig
 import com.ale.cineiptv.util.AppLang
-import com.ale.cineiptv.util.AppTheme
 import com.ale.cineiptv.util.themeColor
 import android.os.Bundle
 import android.view.View
@@ -20,7 +19,6 @@ import kotlinx.coroutines.launch
 import com.ale.cineiptv.data.ParentalControl
 import com.ale.cineiptv.data.PlaylistRepository
 import com.ale.cineiptv.data.Prefs
-import com.ale.cineiptv.data.SmartDns
 import com.ale.cineiptv.databinding.ActivityHomeBinding
 import com.ale.cineiptv.util.AppRestarter
 import com.ale.cineiptv.util.License
@@ -28,7 +26,6 @@ import com.ale.cineiptv.util.Updater
 import androidx.lifecycle.lifecycleScope
 import com.ale.cineiptv.util.addFocusScale
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import java.util.Locale
 
 /** Menú principal: TV en Vivo, Películas, Series y Favoritos + acciones abajo. */
 class HomeActivity : BaseActivity() {
@@ -78,7 +75,7 @@ class HomeActivity : BaseActivity() {
             finish()
         }
         b.btnRestart.setOnClickListener { confirmRestart() }
-        b.btnParental.setOnClickListener { openSettings(prefs) }
+        b.btnParental.setOnClickListener { SettingsActivity.start(this) }
 
         confirmExitOnBack()
         fitHeader()
@@ -218,95 +215,6 @@ class HomeActivity : BaseActivity() {
         val status = License.statusText(this)
         b.textDeviceId.text = status
         b.textDeviceId.isVisible = status != null
-    }
-
-    /** Ajustes: cada línea con lo que hace al pulsarla. */
-    private fun openSettings(prefs: Prefs) {
-        val items = buildList<Pair<String, () -> Unit>> {
-            add(getString(R.string.settings_theme_fmt, getString(AppTheme.label(prefs.theme))) to { chooseTheme(prefs) })
-            add(getString(R.string.settings_applang_fmt, getString(AppLang.label(prefs.appLang))) to { chooseLanguage(prefs) })
-            add(getString(R.string.settings_parental) to { PinDialogs.openSettings(this@HomeActivity) })
-            add(getString(if (prefs.afrEnabled) R.string.settings_afr_on else R.string.settings_afr_off) to {
-                prefs.afrEnabled = !prefs.afrEnabled
-                toast(if (prefs.afrEnabled) R.string.settings_afr_enabled else R.string.settings_afr_disabled)
-            })
-            add(getString(if (prefs.groupDuplicates) R.string.settings_group_on else R.string.settings_group_off) to {
-                prefs.groupDuplicates = !prefs.groupDuplicates
-                toast(if (prefs.groupDuplicates) R.string.settings_group_on else R.string.settings_group_off)
-            })
-            add(getString(R.string.settings_engine_fmt, getString(when (prefs.engineMode) {
-                "vlc" -> R.string.engine_vlc_short
-                "exo" -> R.string.engine_exo_short
-                else -> R.string.engine_auto_short
-            })) to { chooseEngine(prefs) })
-            add(getString(R.string.settings_dns_fmt, dnsLabels()[SmartDns.MODES.indexOf(prefs.dnsMode).coerceAtLeast(0)].substringBefore(" (")) to { chooseDns(prefs) })
-            License.settingsLabel(this@HomeActivity)?.let { label ->
-                add(label to { License.onSettingsClick(this@HomeActivity) { refreshLicense() } })
-            }
-            add(getString(R.string.settings_help) to { HelpDialogs.open(this@HomeActivity) })
-            if (BuildConfig.IS_PLAY) {
-                add(getString(R.string.rate_app) to { HelpDialogs.rate(this@HomeActivity) })
-                add(getString(R.string.feedback_send) to { HelpDialogs.feedback(this@HomeActivity) })
-            }
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.settings_title)
-            .setItems(items.map { it.first }.toTypedArray()) { _, which -> items[which].second() }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    private fun toast(textRes: Int) = Toast.makeText(this, textRes, Toast.LENGTH_LONG).show()
-
-    private fun chooseTheme(prefs: Prefs) =
-        chooseLook(R.string.theme_title, AppTheme.MODES, AppTheme::label, prefs.theme) { prefs.theme = it }
-
-    private fun chooseLanguage(prefs: Prefs) =
-        chooseLook(R.string.applang_title, AppLang.MODES, AppLang::label, prefs.appLang) { prefs.appLang = it }
-
-    /** Elegir tema o idioma: se aplica al momento. */
-    private fun chooseLook(title: Int, modes: List<String>, label: (String) -> Int, current: String, save: (String) -> Unit) {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(title)
-            .setSingleChoiceItems(modes.map { getString(label(it)) }.toTypedArray(), modes.indexOf(current).coerceAtLeast(0)) { d, which ->
-                save(modes[which])
-                d.dismiss()
-                refreshLook()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    /** Automático (VLC solo si el principal falla), siempre VLC o solo el principal. */
-    private fun chooseEngine(prefs: Prefs) {
-        val modes = arrayOf("auto", "vlc", "exo")
-        val labels = arrayOf(getString(R.string.engine_auto), getString(R.string.engine_vlc), getString(R.string.engine_exo))
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.engine_title)
-            .setSingleChoiceItems(labels, modes.indexOf(prefs.engineMode).coerceAtLeast(0)) { d, which ->
-                prefs.engineMode = modes[which]
-                d.dismiss()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    private fun dnsLabels() = arrayOf(
-        getString(R.string.dns_auto), getString(R.string.dns_system), getString(R.string.dns_cloudflare),
-        getString(R.string.dns_google), getString(R.string.dns_quad9),
-    )
-
-    /** DNS: el de la operadora o uno seguro (salta los bloqueos de servidores IPTV). */
-    private fun chooseDns(prefs: Prefs) {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dns_title)
-            .setSingleChoiceItems(dnsLabels(), SmartDns.MODES.indexOf(prefs.dnsMode).coerceAtLeast(0)) { d, which ->
-                prefs.dnsMode = SmartDns.MODES[which]
-                d.dismiss()
-                Toast.makeText(this, R.string.dns_changed, Toast.LENGTH_LONG).show()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
     }
 
     private fun countText(n: Int, unitRes: Int): String =
