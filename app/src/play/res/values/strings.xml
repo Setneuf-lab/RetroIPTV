@@ -27,7 +27,7 @@
     </plurals>
     <string name="paywall_over_title">Your free trial has ended</string>
     <string name="paywall_over_text">The 7-day trial is over. To keep watching your playlists, unlock Retro Player forever with a single payment of %1$s.\n\nNo subscriptions, no ads. If you already bought it with this Google account, select “Restore purchase”.</string>
-    <string name="paywall_buy_fmt">Buy · %1$s one-time payment, for life</string>
+    <string name="paywall_buy_fmt">Buy · %1$s</string>
     <string name="paywall_restore">Restore purchase</string>
     <string name="paywall_later">Not now</string>
     <string name="restore_none">There is no purchase on this Google account.</string>
