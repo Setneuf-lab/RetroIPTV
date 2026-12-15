@@ -7,17 +7,17 @@ El inglés se añade en *Gestionar traducciones → Inglés (Estados Unidos) –
 
 **Nombre** (30 máx.)
 ```
-Retro Player: listas M3U en TV
+Retro Player: reproductor IPTV
 ```
 
 **Descripción breve** (80 máx.)
 ```
-Reproductor de listas M3U y Xtream para Android TV y móvil. Pago único.
+Reproductor IPTV para tus listas M3U y Xtream, en Android TV y móvil.
 ```
 
 **Descripción completa** (4000 máx.)
 ```
-Retro Player es un reproductor de vídeo para Android TV, TV Box, tablet y móvil. Añade tu propia lista M3U, M3U8 o tu cuenta Xtream Codes y mírala en una interfaz limpia, rápida y cómoda con el mando a distancia.
+Retro Player es un reproductor IPTV para Android TV, TV Box, tablet y móvil. Añade tu propia lista M3U, M3U8 o tu cuenta Xtream Codes y mírala en una interfaz limpia, rápida y cómoda con el mando a distancia.
 
 AÑADE TU LISTA COMO QUIERAS
 • Dirección (URL) M3U o M3U8
@@ -30,7 +30,7 @@ TODO ORDENADO Y FÁCIL DE ENCONTRAR
 • Filtro por idioma y agrupación de calidades (SD, HD, FHD)
 • Favoritos y «Seguir viendo»: retoma películas y episodios donde los dejaste
 
-UN REPRODUCTOR QUE SE ADAPTA
+UN REPRODUCTOR IPTV QUE SE ADAPTA
 • Dos motores de vídeo: si el principal no puede con un vídeo, cambia solo a VLC
 • Subtítulos con tamaño, color y sincronización a tu gusto
 • Varias pistas de audio
@@ -55,7 +55,7 @@ TU PRIVACIDAD
 Tus listas y tus datos se guardan solo en tu aparato. No hace falta registrarse.
 
 IMPORTANTE
-Retro Player es solo un reproductor. NO incluye, vende ni recomienda canales, películas, series ni listas. Necesitas una lista propia, de un proveedor del que tengas derecho a ver el contenido. No estamos asociados con ningún proveedor de contenido.
+Retro Player es solo un reproductor IPTV. NO incluye, vende ni recomienda canales, películas, series ni listas. Necesitas una lista propia, de un proveedor del que tengas derecho a ver el contenido. No estamos asociados con ningún proveedor de contenido.
 
 ¿Dudas o sugerencias? Escríbenos a cucla.info@gmail.com
 ```
@@ -64,17 +64,17 @@ Retro Player es solo un reproductor. NO incluye, vende ni recomienda canales, pe
 
 **Name**
 ```
-Retro Player: M3U for TV
+Retro Player: IPTV M3U Player
 ```
 
 **Short description**
 ```
-M3U and Xtream playlist player for Android TV and phone. One-time payment.
+IPTV player for your own M3U and Xtream playlists on Android TV and phone.
 ```
 
 **Full description**
 ```
-Retro Player is a video player for Android TV, TV boxes, tablets and phones. Add your own M3U or M3U8 playlist, or your Xtream Codes account, and watch it in a clean, fast interface that works great with a remote.
+Retro Player is an IPTV player for Android TV, TV boxes, tablets and phones. Add your own M3U or M3U8 playlist, or your Xtream Codes account, and watch it in a clean, fast interface that works great with a remote.
 
 ADD YOUR PLAYLIST YOUR WAY
 • M3U or M3U8 address (URL)
@@ -87,7 +87,7 @@ EVERYTHING ORGANIZED AND EASY TO FIND
 • Language filter and grouped qualities (SD, HD, FHD)
 • Favorites and "Continue watching": pick up movies and episodes where you left off
 
-A PLAYER THAT ADAPTS
+AN IPTV PLAYER THAT ADAPTS
 • Two video engines: if the main one can't handle a video, it switches to VLC by itself
 • Subtitles with adjustable size, color and sync
 • Multiple audio tracks
@@ -112,7 +112,7 @@ YOUR PRIVACY
 Your playlists and data are stored only on your device. No sign-up needed.
 
 IMPORTANT
-Retro Player is only a player. It does NOT include, sell or recommend channels, movies, series or playlists. You need your own playlist, from a provider whose content you have the right to watch. We are not affiliated with any content provider.
+Retro Player is only an IPTV player. It does NOT include, sell or recommend channels, movies, series or playlists. You need your own playlist, from a provider whose content you have the right to watch. We are not affiliated with any content provider.
 
 Questions or suggestions? Write to cucla.info@gmail.com
 ```
