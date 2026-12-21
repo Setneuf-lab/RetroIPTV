@@ -3,7 +3,7 @@
 Genera, con la misma caja de palomitas que la versión familiar pero con un botón de "play"
 en la etiqueta (sin texto, así no depende de fuentes):
   - app/src/play/res/drawable/ic_launcher_foreground.xml   icono adaptable (vector)
-  - app/src/play/res/drawable-xhdpi/tv_banner_play.png      banner del lanzador de Android TV (640x360)
+  - app/src/play/res/drawable-xhdpi/tv_banner_play.png      banner del lanzador de Android TV (320x180; 640x360 en xxxhdpi)
   - docs/play/icono-512.png                                 icono de la ficha de Play (512x512)
   - docs/play/grafico-destacado-1024x500.png                gráfico destacado de la ficha
 
@@ -141,8 +141,10 @@ def main():
     os.makedirs(os.path.join(play_res, "drawable-xhdpi"), exist_ok=True)
     os.makedirs(docs, exist_ok=True)
 
-    # 1) Icono adaptable (vector 108x108, zona segura: círculo de 66 en el centro)
-    icon = popcorn_shapes(54, 20, 54, 68)
+    # 1) Icono adaptable (vector 108x108). TODO el dibujo dentro del círculo seguro de 66 de diámetro:
+    #    Google rechazó la versión de tele porque el recorte redondo se comía las esquinas de la caja.
+    k = 0.75
+    icon = popcorn_shapes(54, 54 - 35 * k, 54 * k, 68 * k)
     lines = ['<?xml version="1.0" encoding="utf-8"?>',
              '<!-- Icono de Retro Player (Google Play): caja de palomitas con botón de play. Generado con tools/gen_logo_play.py -->',
              '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
@@ -154,13 +156,15 @@ def main():
     with open(os.path.join(play_res, "drawable", "ic_launcher_foreground.xml"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
 
-    # 2) Banner de Android TV (320x180 dp → 640x360 px en xhdpi)
-    banner(640, 360).save(os.path.join(play_res, "drawable-xhdpi", "tv_banner_play.png"), optimize=True)
+    # 2) Banner de Android TV: 320x180 px en xhdpi (lo que pide Google) y el doble en xxxhdpi (teles 4K)
+    for folder, bw, bh in (("drawable-xhdpi", 320, 180), ("drawable-xxxhdpi", 640, 360)):
+        os.makedirs(os.path.join(play_res, folder), exist_ok=True)
+        banner(1280, 720).resize((bw, bh), Image.LANCZOS).save(os.path.join(play_res, folder, "tv_banner_play.png"), optimize=True)
 
     # 3) Icono de la ficha de Play: 512x512, fondo opaco (Play redondea las esquinas él solo)
     big = Image.new("RGB", (512, 512), ICON_BG)
     k = 512 / 108.0
-    draw_shapes(ImageDraw.Draw(big), icon, scale=k)
+    draw_shapes(ImageDraw.Draw(big), popcorn_shapes(54, 20, 54, 68), scale=k)
     big.save(os.path.join(docs, "icono-512.png"), optimize=True)
 
     # 4) Gráfico destacado 1024x500
