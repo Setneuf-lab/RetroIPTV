@@ -18,6 +18,8 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.ale.cineiptv.R
+import com.ale.cineiptv.data.Catalog
+import com.ale.cineiptv.data.Catalogs
 import com.ale.cineiptv.data.Category
 import com.ale.cineiptv.data.Channel
 import com.ale.cineiptv.data.ContentType
@@ -39,6 +41,7 @@ import com.ale.cineiptv.databinding.ItemRecentChipBinding
 import com.ale.cineiptv.ui.adapters.DisplayItem
 import com.ale.cineiptv.ui.adapters.GroupAdapter
 import com.ale.cineiptv.ui.adapters.ItemAdapter
+import com.ale.cineiptv.ui.adapters.LazyItems
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -98,13 +101,7 @@ class ContentActivity : BaseActivity() {
     /** Varias calidades del mismo canal (La 1 SD / HD / FHD) mostradas en una sola fila. */
     private class ChannelGroup(val key: String, val name: String, val variants: List<Channel>, var chosen: Channel)
 
-    /** Nombre sin calidad y calidad de cada canal (se calcula una vez). */
-    private val nameParts = java.util.concurrent.ConcurrentHashMap<Channel, Pair<String, String>>()
-
-    private fun partsOf(c: Channel): Pair<String, String> = nameParts.getOrPut(c) {
-        val (n, q) = ChannelName.split(c.name)
-        n to q.orEmpty()
-    }
+    private fun qualityOf(c: Channel) = Catalogs.partsOf(c).quality
 
     /** Preferencia por defecto: FHD > 4K > HD > sin indicar > SD (el 4K va justo en un Fire Stick). */
     private fun qualityRank(q: String): Int {
@@ -128,8 +125,7 @@ class ContentActivity : BaseActivity() {
     private fun groupDuplicates(list: List<Channel>): FilterResult {
         val buckets = LinkedHashMap<String, MutableList<Channel>>()
         for (c in list) {
-            val base = partsOf(c).first.uppercase().replace(Regex("\\s+"), " ").trim()
-            buckets.getOrPut(c.group + "\u0000" + base) { ArrayList(2) }.add(c)
+            buckets.getOrPut(c.group + "\u0000" + Catalogs.partsOf(c).base) { ArrayList(2) }.add(c)
         }
         val entries = ArrayList<Any>(buckets.size)
         val channels = ArrayList<Channel>(buckets.size)
@@ -141,12 +137,12 @@ class ContentActivity : BaseActivity() {
                 items.add(DisplayItem(c.name, c.group, c.logo, PlaylistRepository.numberOf(c), Favorites.isFavorite(c)))
                 continue
             }
-            val sortedVs = vs.sortedByDescending { qualityRank(partsOf(it).second) }
+            val sortedVs = vs.sortedByDescending { qualityRank(qualityOf(it)) }
             val pref = prefs.preferredQuality(key)
-            val chosen = sortedVs.firstOrNull { pref != null && partsOf(it).second == pref } ?: sortedVs[0]
-            val g = ChannelGroup(key, partsOf(chosen).first, sortedVs, chosen)
+            val chosen = sortedVs.firstOrNull { pref != null && qualityOf(it) == pref } ?: sortedVs[0]
+            val g = ChannelGroup(key, Catalogs.partsOf(chosen).name, sortedVs, chosen)
             entries.add(g); channels.add(chosen)
-            val badge = sortedVs.joinToString(" · ") { qualityLabel(partsOf(it).second) }
+            val badge = sortedVs.joinToString(" · ") { qualityLabel(qualityOf(it)) }
             items.add(DisplayItem(g.name, chosen.group, chosen.logo, PlaylistRepository.numberOf(chosen),
                 sortedVs.any { Favorites.isFavorite(it) }, badge))
         }
@@ -163,14 +159,14 @@ class ContentActivity : BaseActivity() {
     /** Elegir calidad de un canal agrupado (la elegida se recuerda). */
     private fun chooseQuality(g: ChannelGroup) {
         val labels = g.variants.map { v ->
-            val q = qualityLabel(partsOf(v).second)
+            val q = qualityLabel(qualityOf(v))
             if (v === g.chosen) "$q  ✓" else q
         }.toTypedArray()
         MaterialAlertDialogBuilder(this)
             .setTitle(getString(R.string.quality_title, g.name))
             .setItems(labels) { _, which ->
                 val v = g.variants[which]
-                prefs.setPreferredQuality(g.key, partsOf(v).second)
+                prefs.setPreferredQuality(g.key, qualityOf(v))
                 g.chosen = v
                 val slot = visibleEntries.indexOf(g)
                 val queue = visibleChannels.toMutableList()
@@ -210,6 +206,8 @@ class ContentActivity : BaseActivity() {
         if (isLazy) {
             categories = if (section == Section.MOVIE) PlaylistRepository.vodCategories else PlaylistRepository.seriesCategories
         }
+        if (isLazy) PlaylistRepository.warmIndex(this, movies = section == Section.MOVIE)
+        else sectionCatalog()?.let { c -> lifecycleScope.launch(Dispatchers.Default) { c.titles } }
         setupLanguage()
         val firstGroup = getString(if (isLazy) R.string.group_categories else R.string.group_all)
         groups = listOf(firstGroup) + buildGroupList()
@@ -290,24 +288,20 @@ class ContentActivity : BaseActivity() {
     /** Idiomas detectados en esta sección, con su número de grupos (mayor primero). */
     private var langCodes: List<Pair<String, Int>> = emptyList()
 
+    /** Catálogo de la sección (null en Favoritos y en las que se descargan por categorías). */
+    private fun sectionCatalog(): Catalog<*>? = when {
+        isLazy || section == Section.FAVORITES -> null
+        section == Section.LIVE -> Catalogs.ofChannels("live", PlaylistRepository.live)
+        section == Section.MOVIE -> Catalogs.ofChannels("movies", PlaylistRepository.movies)
+        else -> Catalogs.ofShows("shows", PlaylistRepository.shows)
+    }
+
     private fun setupLanguage() {
         if (section == Section.FAVORITES) return
-        val counts = HashMap<String, Int>()
-        // "Varios idiomas" no es una opción del selector: se ve con cualquier idioma
-        fun count(code: String?) { if (code != null && code != LangFilter.MULTI) counts[code] = (counts[code] ?: 0) + 1 }
-        if (isLazy) {
-            categories.forEach { count(LangFilter.detect(it.name)) }
-        } else {
-            val seen = HashSet<String>()
-            val noCode = HashSet<String>()
-            when (section) {
-                Section.LIVE -> PlaylistRepository.live.forEach { c -> seenGroup(c.group, c.name, seen, noCode, ::count) }
-                Section.MOVIE -> PlaylistRepository.movies.forEach { c -> seenGroup(c.group, c.name, seen, noCode, ::count) }
-                Section.SERIES -> PlaylistRepository.shows.forEach { sh -> seenGroup(sh.group, sh.name, seen, noCode, ::count) }
-                Section.FAVORITES -> Unit
-            }
-        }
-        langCodes = counts.entries.sortedByDescending { it.value }.map { it.key to it.value }
+        // Idiomas de las categorías o, si la lista entera está en memoria, los ya calculados al cargarla
+        langCodes = sectionCatalog()?.languages
+            ?: categories.mapNotNull { LangFilter.detect(it.name) }.filter { it != LangFilter.MULTI }
+                .groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key to it.value }
         // Un filtro guardado antiguo ("UK", "MX") pasa a su idioma ("EN", "LAT")
         val saved = prefs.langFilter.let { if (it.isEmpty()) it else LangFilter.family(it) }
         lang = if (langCodes.any { it.first == saved }) saved else ""
@@ -319,19 +313,6 @@ class ContentActivity : BaseActivity() {
         b.btnLang.isVisible = langCodes.isNotEmpty()
         b.btnLang.text = getString(R.string.lang_button_fmt, if (lang.isEmpty()) getString(R.string.lang_all_short) else lang)
         b.btnLang.setOnClickListener { chooseLanguage() }
-    }
-
-    /** Cuenta el idioma de cada grupo (o, si el grupo no lo indica, de cada nombre). */
-    private inline fun seenGroup(group: String, name: String, seen: HashSet<String>, noCode: HashSet<String>, count: (String?) -> Unit) {
-        if (seen.add(group)) {
-            val code = LangFilter.detect(group)
-            if (code != null) count(code) else noCode.add(group)
-        }
-        if (group in noCode) {
-            val code = LangFilter.detect(name) ?: return
-            // Se cuenta una vez por grupo y código
-            if (seen.add(group + "\u0000" + code)) count(code)
-        }
     }
 
     private fun chooseLanguage() {
@@ -365,15 +346,7 @@ class ContentActivity : BaseActivity() {
             )
         }
         if (isLazy) return categories.map { it.name }
-        val set = LinkedHashSet<String>()
-        val m = LangMatcher(lang)
-        when (section) {
-            Section.LIVE -> PlaylistRepository.live.forEach { if (m.ok(it.group, it.name)) set.add(it.group) }
-            Section.MOVIE -> PlaylistRepository.movies.forEach { if (m.ok(it.group, it.name)) set.add(it.group) }
-            Section.SERIES -> PlaylistRepository.shows.forEach { if (m.ok(it.group, it.name)) set.add(it.group) }
-            Section.FAVORITES -> Unit
-        }
-        return set.toList()
+        return sectionCatalog()?.groups(lang).orEmpty()
     }
 
     private val isLandscape: Boolean
@@ -512,7 +485,10 @@ class ContentActivity : BaseActivity() {
                     (isLazy && show == null && !globalSearch && groupIndex > 0) ||
                     (globalSearch && !indexReady)
                 if (globalSearch && !indexReady) {
-                    showLoading(poster, getString(R.string.search_index_building))
+                    showLoading(poster, getString(
+                        // Con el buscador ya guardado solo hay que abrirlo; si no, hay que descargar los títulos
+                        if (PlaylistRepository.hasSavedIndex(this@ContentActivity, section == Section.MOVIE)) R.string.search_index_opening
+                        else R.string.search_index_building))
                     PlaylistRepository.indexProgress = { n ->
                         runOnUiThread {
                             b.textEmpty.text = getString(
@@ -531,8 +507,8 @@ class ContentActivity : BaseActivity() {
                     episodes = PlaylistRepository.episodesOf(show)
                 } else if (isLazy && groupIndex > 0) {
                     val cat = categories[groupIndex - 1]
-                    if (section == Section.MOVIE) lazyMovies = PlaylistRepository.moviesOf(cat)
-                    else lazyShows = PlaylistRepository.showsOf(cat)
+                    if (section == Section.MOVIE) lazyMovies = PlaylistRepository.moviesOf(this@ContentActivity, cat)
+                    else lazyShows = PlaylistRepository.showsOf(this@ContentActivity, cat)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -550,10 +526,14 @@ class ContentActivity : BaseActivity() {
             val loadedShows = lazyShows
             val loadedEpisodes = episodes
 
-            val langM = LangMatcher(lang)
             val groupDupes = prefs.groupDuplicates
             val sq = SearchQuery.of(q)
+            val order = PlaylistRepository.groupOrder
             val result = withContext(Dispatchers.Default) {
+                // Cada grupo se comprueba una sola vez (se repite en miles de títulos)
+                val lockedMemo = HashMap<String, Boolean>()
+                val visible = { g: String -> !lockedMemo.getOrPut(g) { locked(g) } }
+                val inGroup = { g: String -> (groupName == null || g == groupName) && visible(g) }
                 when {
                     showCategories -> {
                         val idx = categories.indices.filter { sq == null || sq.matches(categories[it].name) }
@@ -578,28 +558,24 @@ class ContentActivity : BaseActivity() {
                     }
 
                     loadedShows != null -> {
-                        val list = byRelevance(sorted(loadedShows.filter {
-                            !locked(it.group) && (sq == null || sq.matches(it.name)) && (!globalSearch || langM.ok(it.group, it.name))
-                        }, sort, { it.name }, { it.group }), sq) { it.name }
-                        FilterResult(list, emptyList(), list.map {
+                        val cat = if (globalSearch) Catalogs.ofShows("index", loadedShows) else Catalog.shows(loadedShows)
+                        val list = cat.select(if (globalSearch) lang else "", sq, sort, order, searchGroups = false) { visible(it.group) }
+                        FilterResult(list, emptyList(), LazyItems(list) {
                             DisplayItem(it.name, if (globalSearch) it.group else null, it.logo, null, Favorites.isFavorite(it))
                         })
                     }
 
                     loadedMovies != null -> {
-                        val list = byRelevance(sorted(loadedMovies.filter {
-                            !locked(it.group) && (sq == null || sq.matches(it.name)) && (!globalSearch || langM.ok(it.group, it.name))
-                        }, sort, { it.name }, { it.group }), sq) { it.name }
-                        FilterResult(list, list, list.map { c ->
+                        val cat = if (globalSearch) Catalogs.ofChannels("index", loadedMovies) else Catalog.channels(loadedMovies)
+                        val list = cat.select(if (globalSearch) lang else "", sq, sort, order, searchGroups = false) { visible(it.group) }
+                        FilterResult(list, list, LazyItems(list) { c ->
                             DisplayItem(c.name, if (globalSearch) c.group else null, c.logo, null, Favorites.isFavorite(c))
                         })
                     }
 
                     section == Section.SERIES -> {
-                        val list = byRelevance(sorted(PlaylistRepository.shows.filter {
-                            (groupName == null || it.group == groupName) && !locked(it.group) && it.matchesQuery(sq) && langM.ok(it.group, it.name)
-                        }, sort, { it.name }, { it.group }), sq) { it.name }
-                        FilterResult(list, emptyList(), list.map {
+                        val list = Catalogs.ofShows("shows", PlaylistRepository.shows).select(lang, sq, sort, order) { inGroup(it.group) }
+                        FilterResult(list, emptyList(), LazyItems(list) {
                             DisplayItem(it.name, getString(R.string.episodes_fmt, it.episodes.size), it.logo, null, Favorites.isFavorite(it))
                         })
                     }
@@ -607,13 +583,12 @@ class ContentActivity : BaseActivity() {
                     section == Section.FAVORITES -> buildFavorites(groupIndex, sort, sq)
 
                     else -> {
-                        val src = if (section == Section.LIVE) PlaylistRepository.live else PlaylistRepository.movies
-                        val list = byRelevance(sorted(src.filter {
-                            (groupName == null || it.group == groupName) && !locked(it.group) && it.matchesQuery(sq) && langM.ok(it.group, it.name)
-                        }, sort, { it.name }, { it.group }), sq, { it.group }) { it.name }
                         val numbered = section == Section.LIVE
+                        val cat = if (numbered) Catalogs.ofChannels("live", PlaylistRepository.live)
+                        else Catalogs.ofChannels("movies", PlaylistRepository.movies)
+                        val list = cat.select(lang, sq, sort, order) { inGroup(it.group) }
                         if (numbered && groupDupes) groupDuplicates(list) else
-                        FilterResult(list, list, list.map { c ->
+                        FilterResult(list, list, LazyItems(list) { c ->
                             // El número es fijo (el del proveedor) aunque se ordene A-Z o por grupo
                             DisplayItem(c.name, c.group, c.logo, if (numbered) PlaylistRepository.numberOf(c) else null, Favorites.isFavorite(c))
                         })

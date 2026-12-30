@@ -175,8 +175,8 @@
     <string name="search_hint_movies">Buscar película…</string>
     <string name="search_hint_series">Buscar serie…</string>
     <string name="search_min_chars">Escribe al menos %1$d letras para buscar en todo el catálogo</string>
-    <string name="search_index_building">Preparando el buscador (solo la primera vez)…</string>
-    <string name="search_index_progress">Preparando el buscador (solo la primera vez)… %1$s títulos</string>
+    <string name="search_index_building">Descargando los títulos para poder buscar…</string>
+    <string name="search_index_progress">Descargando los títulos para poder buscar… %1$s</string>
     <string name="status_xt_login">Conectando con el servidor Xtream…</string>
     <string name="status_xt_categories">Descargando categorías…</string>
     <string name="status_xt_live">Descargando canales en vivo…</string>
@@ -243,7 +243,7 @@
 
     <!-- Pantalla de carga -->
     <string name="loading_title">Preparando tu lista…</string>
-    <string name="loading_hint">La primera vez puede tardar un poco con listas grandes. Las siguientes veces se abre al momento.</string>
+    <string name="loading_hint">Se descarga la lista completa. Con listas grandes puede tardar un poco; después se abre desde este aparato, sin volver a descargarla.</string>
 
     <!-- Temporadas -->
     <string name="season_fmt">Temporada %1$d</string>
@@ -492,4 +492,13 @@
     <string name="set_feedback_desc">Cuéntanos qué mejorar</string>
     <string name="set_on">Sí</string>
     <string name="set_off">No</string>
+    <string name="status_opening_saved">Abriendo tu lista…</string>
+    <string name="search_index_opening">Abriendo el buscador…</string>
+    <string name="set_fit">Margen de la pantalla</string>
+    <string name="set_fit_desc">Si la tele corta los bordes</string>
+    <string name="fit_title">¿Se cortan los bordes en tu tele?</string>
+    <string name="fit_normal">Normal</string>
+    <string name="fit_large">Grande</string>
+    <string name="fit_xlarge">Muy grande</string>
+    <string name="player_not_seekable">Este vídeo no permite adelantar ni atrasar</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Teles que se anuncian con más resolución (sw600dp manda sobre "television"): mismo margen de seguridad -->
+<resources>
+    <dimen name="screen_padding_h">@dimen/overscan_h</dimen>
+    <dimen name="screen_padding_v">@dimen/overscan_v</dimen>
+</resources>

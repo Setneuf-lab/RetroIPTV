@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="screen_padding">20dp</dimen>
+    <dimen name="screen_padding_h">20dp</dimen>
+    <dimen name="screen_padding_v">20dp</dimen>
     <dimen name="groups_width">260dp</dimen>
     <dimen name="home_card_height">150dp</dimen>
     <dimen name="home_icon">48dp</dimen>

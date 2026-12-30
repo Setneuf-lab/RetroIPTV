@@ -28,7 +28,8 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="@dimen/screen_padding">
+            android:paddingHorizontal="@dimen/screen_padding_h"
+            android:paddingVertical="@dimen/screen_padding_v">
 
             <LinearLayout
                 android:id="@+id/content"

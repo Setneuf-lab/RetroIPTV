@@ -33,13 +33,17 @@ object StreamTuning {
     private const val LIVE_MAX_BUFFER_MS = 60_000
 
     // ---- Películas y series (el servidor envía rápido: se guarda mucho por delante)
-    private const val VOD_START_MS = 2_500
+    /** También es lo que se espera tras cada salto adelante o atrás. */
+    private const val VOD_START_MS = 1_500
+    /** Lo ya visto que se conserva: volver 10 s atrás no necesita pedir nada al servidor. */
+    private const val VOD_BACK_BUFFER_MS = 20_000
     private const val VOD_AFTER_STALL_MS = 6_000
     private const val VOD_MIN_BUFFER_MS = 50_000
     private const val VOD_MAX_BUFFER_MS = 120_000
 
     /** Tope de memoria del búfer (los Fire TV Stick tienen poca RAM). */
     private const val MAX_BUFFER_BYTES = 64 * 1024 * 1024
+    private const val MAX_BUFFER_BYTES_VOD = 96 * 1024 * 1024
 
     /** Tiempo sin recibir datos antes de reconectar (en directo, menor que el colchón). */
     const val LIVE_READ_TIMEOUT_MS = 8_000
@@ -73,13 +77,16 @@ object StreamTuning {
 
     fun loadControl(isLive: Boolean): LoadControl {
         val builder = DefaultLoadControl.Builder()
+        // Conservar lo ya visto ocupa memoria: solo en aparatos que van sobrados
+        val roomy = !isLive && Runtime.getRuntime().maxMemory() >= 384L * 1024 * 1024
+        if (roomy) builder.setBackBuffer(VOD_BACK_BUFFER_MS, true)
         if (isLive) {
             builder.setBufferDurationsMs(LIVE_MIN_BUFFER_MS, LIVE_MAX_BUFFER_MS, LIVE_START_MS, LIVE_AFTER_STALL_MS)
         } else {
             builder.setBufferDurationsMs(VOD_MIN_BUFFER_MS, VOD_MAX_BUFFER_MS, VOD_START_MS, VOD_AFTER_STALL_MS)
         }
         return builder
-            .setTargetBufferBytes(MAX_BUFFER_BYTES)
+            .setTargetBufferBytes(if (roomy) MAX_BUFFER_BYTES_VOD else MAX_BUFFER_BYTES)
             .setPrioritizeTimeOverSizeThresholds(false)
             .build()
     }

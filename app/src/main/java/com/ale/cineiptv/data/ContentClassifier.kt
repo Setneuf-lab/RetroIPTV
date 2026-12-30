@@ -63,8 +63,8 @@ object ContentClassifier {
     )
 
     /** "Breaking Bad S01E03 - Título" → "Breaking Bad". */
-    fun seriesNameOf(episode: Channel): String {
-        val cleaned = episode.name.replace(EPISODE_TAIL, "").trim(' ', '-', '|', ':', '.', '–')
-        return cleaned.ifBlank { episode.group }
+    fun seriesNameOf(name: String, group: String): String {
+        val cleaned = name.replace(EPISODE_TAIL, "").trim(' ', '-', '|', ':', '.', '–')
+        return cleaned.ifBlank { group }
     }
 }

@@ -16,7 +16,7 @@ abstract class BaseActivity : AppCompatActivity() {
 
     private var look = ""
 
-    private fun currentLook() = Prefs(this).let { it.theme + "|" + it.appLang }
+    private fun currentLook() = Prefs(this).let { it.theme + "|" + it.appLang + "|" + it.screenFit }
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLang.wrap(newBase))
 

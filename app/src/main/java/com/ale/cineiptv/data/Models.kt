@@ -19,6 +19,8 @@ class Channel(
     val type: ContentType,
     /** Número de canal del proveedor (Xtream); 0 = sin número propio. */
     val number: Int = 0,
+    /** Serie a la que pertenece un episodio de una lista M3U (ya calculada). */
+    val showName: String? = null,
 ) {
     /**
      * Búsqueda sin guardar copias del texto (ahorra mucha memoria en listas enormes).

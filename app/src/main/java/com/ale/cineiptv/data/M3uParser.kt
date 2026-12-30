@@ -134,6 +134,7 @@ object M3uParser {
             userAgent = ua?.takeIf { it.isNotBlank() }?.let(shared),
             referrer = ref?.takeIf { it.isNotBlank() }?.let(shared),
             type = type,
+            showName = if (type == ContentType.SERIES) shared(ContentClassifier.seriesNameOf(name, group)) else null,
         )
     }
 

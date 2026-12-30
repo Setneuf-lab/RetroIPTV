@@ -53,12 +53,16 @@ App Android / Android TV de IPTV para uso familiar. Las listas se gestionan desd
 - `RetroApp` — caché de imágenes Coil, aplica el DNS elegido.
 - **data/**
   - `PlaylistRepository` — carga M3U o Xtream (live, vod por categorías, series). `movieIndex()`.
+    Todo se guarda en disco (`ListFiles`, en `BinIO.kt`): lista, buscador y categorías ya abiertas. Si una copia es
+    antigua se muestra igual y se renueva en segundo plano; no volver a bloquear la pantalla por eso.
+  - `Catalog`/`Catalogs` — idiomas, grupos y títulos normalizados de cada lista grande, calculados una sola vez.
   - `XtreamApi`, `M3uParser`, `ContentClassifier`, `Models` (Channel, MovieInfo…).
   - `RemoteRepository` — Firestore: listas por dispositivo (`devices/{id}`), sube PlayLog (`devices/{id}/logs`).
   - `Network` (OkHttp común) + `SmartDns` (Ajustes → DNS: auto / operadora / Cloudflare / Google / Quad9, DoH).
   - `Favorites`, `WatchHistory`, `PlayLog`, `ParentalControl`, `Prefs`, `RadioDirectory` (radio-browser.info, España; COPE y SER primero).
 - **ui/**
   - `MainActivity` — pantalla de carga, comprueba el panel (sondeo cada 20 s si no hay listas).
+    Con lista guardada se abre directamente y el panel se consulta después, desde `HomeActivity.checkPanel`.
   - `HomeActivity` — inicio: caducidad, "Seguir viendo", ajustes (parental, AFR, agrupar calidades, motor, DNS), versión abajo a la derecha.
   - `SettingsActivity` — Ajustes por secciones (Apariencia, Reproducción, Conexión, Familia, Versión completa, Ayuda), con icono y valor actual; dos columnas en tele/tablet horizontal.
   - `ContentActivity` — listas, búsqueda e historial, filtro de idioma, temporadas, agrupar calidades (`ChannelGroup`), favoritos por grupo.
@@ -84,6 +88,9 @@ App Android / Android TV de IPTV para uso familiar. Las listas se gestionan desd
 - Toda pantalla nueva hereda de `BaseActivity`. Guía inicial: `GuideActivity` (solo instalaciones nuevas). Ayuda: `HelpDialogs`.
 
 ## Decisiones ya tomadas
+- Márgenes en la tele: nada importante a menos de 48dp × 27dp del borde (`overscan_h/v`), más el extra de
+  Ajustes → Margen de la pantalla (`SystemBars.extraMargin`). El reproductor también lo respeta.
+- Avanzar/atrasar: cada pulsación, 10 s; mantener pulsado acelera poco a poco; se salta al soltar (`PlayerActivity.stepSeek`).
 - AFR desactivado por defecto (congelaba imagen en algunos sticks).
 - No añadir funciones para saltarse bloqueos judiciales de LaLiga (VPN integrada, etc.).
 - iOS aparcado. Descargas offline: propuestas, no hechas.

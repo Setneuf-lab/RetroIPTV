@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android TV / TV Box: tamaños pensados para ver desde el sofá (pantalla de 960x540 dp) -->
 <resources>
-    <dimen name="screen_padding">28dp</dimen>
+    <!-- Muchas teles recortan hasta un 5 % por cada lado: nada importante fuera de este margen -->
+    <dimen name="screen_padding_h">@dimen/overscan_h</dimen>
+    <dimen name="screen_padding_v">@dimen/overscan_v</dimen>
     <dimen name="groups_width">300dp</dimen>
     <dimen name="home_card_height">140dp</dimen>
     <dimen name="home_icon">46dp</dimen>

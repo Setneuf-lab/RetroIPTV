@@ -56,6 +56,11 @@ class Prefs(context: Context) {
         get() = sp.getString("app_theme", "cine") ?: "cine"
         set(v) = sp.edit().putString("app_theme", v).apply()
 
+    /** Margen extra en la tele, si recorta los bordes: 0 (normal), 1 (grande) o 2 (muy grande). */
+    var screenFit: Int
+        get() = sp.getInt("screen_fit", 0).coerceIn(0, 2)
+        set(v) = sp.edit().putInt("screen_fit", v).apply()
+
     /** Idioma de la app: "auto" (el del aparato), "es" o "en". */
     var appLang: String
         get() = sp.getString("app_lang", "auto") ?: "auto"

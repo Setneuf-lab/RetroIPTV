@@ -28,7 +28,8 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="@dimen/screen_padding">
+            android:paddingHorizontal="@dimen/screen_padding_h"
+            android:paddingVertical="@dimen/screen_padding_v">
 
             <ImageView
                 android:id="@+id/imagePoster"

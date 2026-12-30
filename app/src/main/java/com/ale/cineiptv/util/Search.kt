@@ -15,43 +15,64 @@ class SearchQuery private constructor(
     private val variants: List<Variant>,
 ) {
 
-    private class Variant(val phrase: String, val compact: String, val words: List<String>, val required: List<String>, val penalty: Int)
+    private class Variant(val phrase: String, val compact: String, val required: List<String>, val penalty: Int) {
+        /** Letras de cada palabra necesaria (ver [Search.letters]). */
+        val letters = LongArray(required.size) { Search.letters(required[it]) }
+    }
+
+    /** Grupos ya comprobados con esta búsqueda (se repiten en miles de títulos). */
+    private val groupHits = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
     /** ¿Coincide este título (o su grupo)? */
     fun matches(name: String, group: String? = null): Boolean = score(name, group) > 0
 
     /** 0 = no coincide; cuanto más alto, más se parece. */
-    fun score(name: String, group: String? = null): Int {
-        val title = Search.normalize(name)
-        val titleWords = Search.words(title)
+    fun score(name: String, group: String? = null): Int = scoreNormalized(Search.normalize(name), group)
+
+    /** Igual que [score], con el título ya pasado por [Search.normalize] (para listas grandes). */
+    fun scoreNormalized(title: String, group: String? = null): Int {
         var best = 0
         for (v in variants) {
-            val s = scoreVariant(v, title, titleWords) - v.penalty
+            val s = scoreVariant(v, title) - v.penalty
             if (s > best) best = s
         }
-        if (best == 0 && group != null) {
-            // El grupo solo cuenta por coincidencia directa (sin erratas): "deportes", "infantil"…
-            val g = Search.normalize(group)
-            if (variants.any { v -> v.required.all { w -> g.contains(w) } }) best = 10
-        }
+        // El grupo solo cuenta por coincidencia directa (sin erratas): "deportes", "infantil"…
+        if (best == 0 && group != null && groupHits.getOrPut(group) {
+                val g = Search.normalize(group)
+                variants.any { v -> v.required.all { w -> g.contains(w) } }
+            }) best = 10
         return best
     }
 
-    private fun scoreVariant(v: Variant, title: String, titleWords: List<String>): Int {
+    private fun scoreVariant(v: Variant, title: String): Int {
         if (title == v.phrase) return 100
         if (title.startsWith(v.phrase)) return 90
         if (containsPhrase(title, v.phrase)) return 80
         // Todas las palabras importantes presentes (en cualquier orden, vale el principio de palabra)
         var allPrefix = true
         var fuzzyCost = 0
-        for (w in v.required) {
-            if (titleWords.any { it.startsWith(w) }) continue
+        var titleWords: List<String>? = null
+        var titleLetters = 0L
+        for ((i, w) in v.required.withIndex()) {
+            if (containsPhrase(title, w)) continue
             allPrefix = false
             if (title.contains(w)) { fuzzyCost += 1; continue }
-            val d = titleWords.minOfOrNull { Search.wordDistance(w, it) } ?: Int.MAX_VALUE
-            if (d > Search.allowedErrors(w)) {
+            // Las erratas son lo más caro de comprobar: solo si las letras lo permiten
+            val max = Search.allowedErrors(w)
+            var d = Int.MAX_VALUE
+            if (max > 0) {
+                if (titleLetters == 0L) titleLetters = Search.letters(title)
+                if (java.lang.Long.bitCount(v.letters[i] and titleLetters.inv()) <= max) {
+                    val words = titleWords ?: Search.words(title).also { titleWords = it }
+                    for (t in words) {
+                        if (java.lang.Long.bitCount(v.letters[i] and Search.letters(t).inv()) > max) continue
+                        d = minOf(d, Search.wordDistance(w, t))
+                    }
+                }
+            }
+            if (d > max) {
                 // "spiderman" frente a "Spider-Man": se comparan sin espacios
-                return if (v.compact.length >= 4 && Search.compact(title).contains(v.compact)) 60 else 0
+                return if (v.compact.length >= 4 && Search.containsCompact(title, v.compact)) 60 else 0
             }
             fuzzyCost += d * 4
         }
@@ -59,6 +80,7 @@ class SearchQuery private constructor(
         return (55 - fuzzyCost).coerceAtLeast(20)
     }
 
+    /** ¿Está [phrase] en el título empezando en el principio de una palabra? */
     private fun containsPhrase(title: String, phrase: String): Boolean {
         var i = title.indexOf(phrase)
         while (i >= 0) {
@@ -84,7 +106,7 @@ class SearchQuery private constructor(
         private fun variant(phrase: String, penalty: Int): Variant {
             val words = Search.words(phrase)
             val important = words.filter { it !in Search.STOP_WORDS }
-            return Variant(phrase, Search.compact(phrase), words, important.ifEmpty { words }, penalty)
+            return Variant(phrase, Search.compact(phrase), important.ifEmpty { words }, penalty)
         }
     }
 }
@@ -134,6 +156,36 @@ object Search {
         if (normalized.isEmpty()) emptyList() else normalized.split(' ')
 
     fun compact(normalized: String): String = normalized.replace(" ", "")
+
+    /** ¿Contiene el título [compact] sin tener en cuenta los espacios? (sin crear textos nuevos) */
+    fun containsCompact(title: String, compact: String): Boolean {
+        for (start in title.indices) {
+            if (title[start] != compact[0]) continue
+            var i = start
+            var j = 0
+            while (i < title.length && j < compact.length) {
+                if (title[i] == ' ') { i++; continue }
+                if (title[i] != compact[j]) break
+                i++; j++
+            }
+            if (j == compact.length) return true
+        }
+        return false
+    }
+
+    /**
+     * Letras distintas de un texto, una por bit. Cada errata puede añadir como mucho una letra que
+     * no estuviera: si faltan más letras que erratas se admiten, no hace falta medir la distancia.
+     */
+    fun letters(s: String): Long {
+        var m = 0L
+        for (c in s) m = m or when (c) {
+            in 'a'..'z' -> 1L shl (c - 'a')
+            in '0'..'9' -> 1L shl (26 + (c - '0'))
+            else -> 1L shl (36 + c.code % 27)
+        }
+        return m
+    }
 
     /** Errores de letra que se aceptan en una palabra según su longitud. */
     fun allowedErrors(word: String): Int = when {

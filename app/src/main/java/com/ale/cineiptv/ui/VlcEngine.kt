@@ -2,6 +2,7 @@ package com.ale.cineiptv.ui
 
 import android.content.Context
 import android.net.Uri
+import android.os.SystemClock
 import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer
@@ -32,6 +33,8 @@ class VlcEngine(context: Context, private val layout: VLCVideoLayout) {
     )
     private val player = MediaPlayer(libVlc)
     private var attached = false
+    private var pendingSeek = -1L
+    private var seekedAt = 0L
     var listener: Listener? = null
 
     init {
@@ -39,6 +42,9 @@ class VlcEngine(context: Context, private val layout: VLCVideoLayout) {
             when (e.type) {
                 MediaPlayer.Event.Playing -> listener?.onVlcPlaying()
                 MediaPlayer.Event.Buffering -> listener?.onVlcBuffering(e.buffering)
+                // Ya ha llegado al punto pedido: vuelve a valer su reloj
+                MediaPlayer.Event.TimeChanged ->
+                    if (pendingSeek >= 0 && kotlin.math.abs(e.timeChanged - pendingSeek) < 8_000) pendingSeek = -1L
                 MediaPlayer.Event.EncounteredError -> listener?.onVlcError()
                 MediaPlayer.Event.EndReached -> listener?.onVlcEnded()
                 else -> Unit
@@ -55,6 +61,7 @@ class VlcEngine(context: Context, private val layout: VLCVideoLayout) {
             player.attachViews(layout, null, false, false)
             attached = true
         }
+        pendingSeek = -1L
         val media = Media(libVlc, Uri.parse(url))
         media.setHWDecoderEnabled(true, false)
         media.addOption(":network-caching=" + if (isLive) LIVE_CACHE_MS else VOD_CACHE_MS)
@@ -68,7 +75,11 @@ class VlcEngine(context: Context, private val layout: VLCVideoLayout) {
     }
 
     val isPlaying: Boolean get() = player.isPlaying
-    val positionMs: Long get() = player.time.coerceAtLeast(0)
+    /** Tras un salto, VLC tarda en decir la posición nueva: mientras tanto vale la pedida. */
+    val positionMs: Long get() =
+        if (pendingSeek >= 0 && SystemClock.elapsedRealtime() - seekedAt < PENDING_SEEK_MS) pendingSeek
+        else player.time.coerceAtLeast(0)
+    val isSeekable: Boolean get() = player.isSeekable
     val durationMs: Long get() = player.length.coerceAtLeast(0)
 
     /** Pistas de audio (id, nombre). Se excluye "Desactivar" (id -1). */
@@ -79,7 +90,12 @@ class VlcEngine(context: Context, private val layout: VLCVideoLayout) {
     fun setAudioTrack(id: Int) { player.setAudioTrack(id) }
     fun setMuted(muted: Boolean) { player.setVolume(if (muted) 0 else 100) }
 
-    fun seekTo(ms: Long) { player.setTime(ms.coerceAtLeast(0)) }
+    /** [fast]: a la imagen completa más cercana, sin buscar el punto exacto. */
+    fun seekTo(ms: Long, fast: Boolean = false) {
+        pendingSeek = ms.coerceAtLeast(0)
+        seekedAt = SystemClock.elapsedRealtime()
+        player.setTime(pendingSeek, fast)
+    }
     fun togglePause() { if (player.isPlaying) player.pause() else player.play() }
     fun stop() { player.stop() }
 
@@ -102,6 +118,7 @@ class VlcEngine(context: Context, private val layout: VLCVideoLayout) {
 
     private companion object {
         const val LIVE_CACHE_MS = 4000
-        const val VOD_CACHE_MS = 2500
+        const val VOD_CACHE_MS = 1500
+        const val PENDING_SEEK_MS = 4_000L
     }
 }

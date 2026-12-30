@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.ale.cineiptv.data.Favorites
 import com.ale.cineiptv.ui.adapters.DisplayItem
 import com.ale.cineiptv.ui.adapters.ItemAdapter
+import com.ale.cineiptv.ui.adapters.LazyItems
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -28,6 +29,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.ale.cineiptv.R
 import com.ale.cineiptv.data.Channel
@@ -40,6 +42,7 @@ import com.ale.cineiptv.data.ParentalControl
 import com.ale.cineiptv.util.ChannelName
 import com.ale.cineiptv.util.DeviceCaps
 import com.ale.cineiptv.util.License
+import com.ale.cineiptv.util.SystemBars
 import androidx.media3.common.Format
 import android.content.ActivityNotFoundException
 import android.net.Uri
@@ -212,7 +215,21 @@ class PlayerActivity : BaseActivity() {
         if (usingVlc) vlc?.durationMs ?: 0L
         else player?.duration?.takeIf { it != C.TIME_UNSET && it > 0 } ?: 0L
 
-    private fun seekToMs(ms: Long) { if (usingVlc) vlc?.seekTo(ms) else player?.seekTo(ms) }
+    /**
+     * Salta a [ms]. Se admite caer en la imagen completa más cercana (a [toleranceMs] como mucho):
+     * llegar al punto exacto obliga a descodificar varios segundos de vídeo y en la tele se nota.
+     */
+    private fun seekToMs(ms: Long, toleranceMs: Long) {
+        if (usingVlc) { vlc?.seekTo(ms, fast = toleranceMs > SEEK_SMALL_MS); return }
+        player?.let {
+            it.setSeekParameters(SeekParameters(toleranceMs * 1000, toleranceMs * 1000))
+            it.seekTo(ms)
+        }
+    }
+
+    private fun canSeek(): Boolean =
+        if (usingVlc) vlc?.isSeekable == true
+        else player?.let { it.playbackState == Player.STATE_BUFFERING || it.isCurrentMediaItemSeekable } == true
 
     private fun isPlayingNow(): Boolean = if (usingVlc) vlc?.isPlaying == true else player?.isPlaying == true
 
@@ -303,8 +320,24 @@ class PlayerActivity : BaseActivity() {
             val id = resources.getIdentifier(name, "id", packageName)
             return if (id != 0) b.playerView.findViewById(id) else null
         }
-        val h = resources.getDimensionPixelSize(R.dimen.overscan_h)
-        val v = resources.getDimensionPixelSize(R.dimen.overscan_v)
+        val (extraH, extraV) = SystemBars.extraMargin(this)
+        val h = resources.getDimensionPixelSize(R.dimen.overscan_h) + extraH
+        val v = resources.getDimensionPixelSize(R.dimen.overscan_v) + extraV
+        // El tiempo, la barra y los botones, dentro de la zona que ninguna tele recorta
+        // (el fondo oscuro sigue ocupando toda la pantalla)
+        view("exo_controller")?.setPadding(h, v, h, v)
+        if (extraH > 0) listOf(b.btnSubtitles, b.btnAudio, b.btnChannels, b.panelInfo, b.textDigits, b.panelNext).forEach { w ->
+            w.layoutParams = (w.layoutParams as android.widget.FrameLayout.LayoutParams).apply {
+                leftMargin += extraH; rightMargin += extraH; marginStart += extraH; marginEnd += extraH
+                topMargin += extraV; bottomMargin += extraV
+            }
+        }
+        // Los botones de ±10 s avanzan igual que las flechas del mando (se pueden encadenar)
+        for ((name, dir) in listOf("exo_rew" to -1, "exo_rew_with_amount" to -1, "exo_ffwd" to 1, "exo_ffwd_with_amount" to 1)) {
+            view(name)?.setOnClickListener {
+                if (!isLive) { stepSeek(dir, isRepeat = false); scheduleCommit(); b.playerView.showController() }
+            }
+        }
         (view("exo_progress") as? DefaultTimeBar)?.setKeyTimeIncrement(SEEK_SMALL_MS)
         if (isLive) {
             listOf("exo_time", "exo_position", "exo_duration", "exo_progress").forEach { name ->
@@ -350,7 +383,8 @@ class PlayerActivity : BaseActivity() {
 
     private fun showChannels() {
         if (queue.size < 2) return
-        val items = queue.mapIndexed { i, ch ->
+        val items = LazyItems(queue.indices.toList()) { i ->
+            val ch = queue[i]
             DisplayItem(
                 title = if (i == index) "▶  ${ch.name}" else ch.name,
                 subtitle = ch.group,
@@ -517,6 +551,7 @@ class PlayerActivity : BaseActivity() {
             .setLoadErrorHandlingPolicy(StreamTuning.errorPolicy(isLive)) // reintentos silenciosos
             .createMediaSource(itemBuilder.build())
         p.setMediaSource(source)
+        p.setSeekParameters(SeekParameters.EXACT)   // al continuar una película, en el punto justo
         val saved = if (isLive) 0L else savedPositionOf(ch)
         when {
             saved <= 0 -> p.playWhenReady = true
@@ -1058,55 +1093,83 @@ class PlayerActivity : BaseActivity() {
 
     // ---------------------------------------------------------------- Avance / retroceso progresivo
 
-    /** Posición a la que se va a saltar (-1 = ninguna). Se aplica al dejar de pulsar. */
+    /** Posición a la que se va a saltar (-1 = ninguna). Se aplica al soltar la tecla. */
     private var seekTarget = -1L
-    private var seekPresses = 0
+    /** Punto del vídeo en el que se empezó a pulsar (el vídeo sigue mientras se elige). */
+    private var seekFrom = 0L
+    private var seekKeyDown = false
+    private var seekHeld = false
+    private var holdStartedAt = 0L
     private var lastSeekKeyAt = 0L
     private val commitSeek = Runnable {
-        if (seekTarget >= 0) seekToMs(seekTarget)
+        val target = seekTarget
         seekTarget = -1L
-        handler.postDelayed(hideSeek, 900)
+        seekHeld = false
+        if (target >= 0) seekToMs(target, if (kotlin.math.abs(target - seekFrom) > SEEK_LONG_MS) 15_000L else 3_000L)
+        handler.postDelayed(hideSeek, 700)
     }
-    private val hideSeek = Runnable { b.panelSeek.isVisible = false; seekPresses = 0 }
+    private val hideSeek = Runnable { b.panelSeek.isVisible = false }
+
+    private fun scheduleCommit(delay: Long = if (seekHeld) SEEK_HOLD_COMMIT_MS else SEEK_COMMIT_DELAY_MS) {
+        handler.removeCallbacks(commitSeek)
+        if (seekTarget >= 0) handler.postDelayed(commitSeek, delay)
+    }
 
     /**
-     * Cada pulsación salta un poco; si se pulsa seguido (o se mantiene), el salto crece:
-     * 10 s → 30 s → 1 min → 3 min → 5 min. Al soltar, se aplica el salto.
+     * Cada pulsación salta 10 segundos, siempre. Si se mantiene, avanza de forma continua y cada vez
+     * más rápido (1 → 3 → 6 → 10 minutos de vídeo por segundo; menos si el vídeo es corto).
      */
     private fun stepSeek(direction: Int, isRepeat: Boolean) {
         if (player == null && vlc == null) return
         val now = SystemClock.uptimeMillis()
-        if (isRepeat && now - lastSeekKeyAt < 120) return       // tecla mantenida: sin pasarse
-        if (now - lastSeekKeyAt > 1_600) seekPresses = 0          // pausa larga: vuelve a empezar poco a poco
-        lastSeekKeyAt = now
-        seekPresses++
-        val step = when {
-            seekPresses <= 2 -> SEEK_SMALL_MS
-            seekPresses <= 4 -> 30_000L
-            seekPresses <= 7 -> 60_000L
-            seekPresses <= 11 -> 180_000L
-            else -> 300_000L
+        if (isRepeat && now - lastSeekKeyAt < 60) return
+        if (!canSeek()) {
+            if (!isRepeat) Toast.makeText(this, R.string.player_not_seekable, Toast.LENGTH_SHORT).show()
+            return
         }
-        val dur = durationMs().takeIf { it > 0 }
-        val base = if (seekTarget >= 0) seekTarget else currentPositionMs()
-        seekTarget = (base + direction * step).coerceIn(0L, dur?.let { it - 2_000L } ?: Long.MAX_VALUE)
+        val dur = durationMs()
+        if (seekTarget < 0) {
+            seekFrom = currentPositionMs()
+            seekTarget = seekFrom
+        }
+        val step = if (!isRepeat) {
+            holdStartedAt = now
+            seekHeld = false
+            SEEK_SMALL_MS
+        } else {
+            seekHeld = true
+            val held = now - holdStartedAt
+            var speed = when {
+                held < 1_200 -> 60L
+                held < 3_000 -> 180L
+                held < 6_000 -> 360L
+                else -> 600L
+            }
+            // En un vídeo corto, de punta a punta en no menos de 12 segundos
+            if (dur > 0) speed = speed.coerceAtMost((dur / 12_000).coerceAtLeast(20))
+            speed * (now - lastSeekKeyAt).coerceAtMost(200)
+        }
+        lastSeekKeyAt = now
+        val max = if (dur > 0) (dur - 5_000L).coerceAtLeast(0L) else Long.MAX_VALUE
+        seekTarget = (seekTarget + direction * step).coerceIn(0L, max)
 
-        val delta = seekTarget - currentPositionMs()
+        val delta = seekTarget - seekFrom
         b.textSeekDelta.text = (if (delta >= 0) "⏩  +" else "⏪  −") + formatTime(kotlin.math.abs(delta))
-        b.textSeekTime.text = formatTime(seekTarget) + (dur?.let { " / " + formatTime(it) } ?: "")
-        b.progressSeek.isVisible = dur != null
-        dur?.let { b.progressSeek.progress = (seekTarget * 1000 / it).toInt() }
+        b.textSeekTime.text = formatTime(seekTarget) + (if (dur > 0) " / " + formatTime(dur) else "")
+        b.progressSeek.isVisible = dur > 0
+        if (dur > 0) b.progressSeek.progress = (seekTarget * 1000 / dur).toInt()
         handler.removeCallbacks(hideSeek)
+        // Con los controles a la vista, más arriba para no tapar los botones
+        b.panelSeek.translationY = if (b.playerView.isControllerFullyVisible) -b.root.height * 0.27f else 0f
         b.panelSeek.isVisible = true
-        handler.removeCallbacks(commitSeek)
-        handler.postDelayed(commitSeek, SEEK_COMMIT_DELAY_MS)
+        scheduleCommit(SEEK_FALLBACK_COMMIT_MS)
     }
 
     private fun cancelSeek() {
         handler.removeCallbacks(commitSeek)
         handler.removeCallbacks(hideSeek)
         seekTarget = -1L
-        seekPresses = 0
+        seekHeld = false
         if (::b.isInitialized) b.panelSeek.isVisible = false
     }
 
@@ -1129,6 +1192,12 @@ class PlayerActivity : BaseActivity() {
      *  - Botón de subtítulos del mando (CC): menú de subtítulos
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // Al soltar la tecla de avanzar o atrasar, se aplica el salto
+        if (event.action == KeyEvent.ACTION_UP && seekKeyDown) {
+            seekKeyDown = false
+            scheduleCommit()
+            return true
+        }
         if (event.action == KeyEvent.ACTION_DOWN && ::b.isInitialized && !b.panelChannels.isVisible) {
             val free = !b.playerView.isControllerFullyVisible && !b.panelError.isVisible
             // Películas/series: ← → avanzan o retroceden (con los controles ocultos o sobre la barra de tiempo)
@@ -1153,7 +1222,7 @@ class PlayerActivity : BaseActivity() {
                     KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> -1
                     else -> 0
                 }
-                if (dir != 0) { stepSeek(dir, event.repeatCount > 0); return true }
+                if (dir != 0) { seekKeyDown = true; stepSeek(dir, event.repeatCount > 0); return true }
             }
             when (event.keyCode) {
                 KeyEvent.KEYCODE_CHANNEL_UP -> if (isLive) { zap(+1); return true }
@@ -1215,8 +1284,14 @@ class PlayerActivity : BaseActivity() {
         private const val VLC_PACKAGE = "org.videolan.vlc"
         /** Salto mínimo al avanzar/retroceder. */
         private const val SEEK_SMALL_MS = 10_000L
-        /** Espera tras la última pulsación antes de saltar (permite encadenar pulsaciones). */
-        private const val SEEK_COMMIT_DELAY_MS = 700L
+        /** Espera tras soltar la tecla antes de saltar (permite encadenar pulsaciones). */
+        private const val SEEK_COMMIT_DELAY_MS = 450L
+        /** Tras mantenerla pulsada ya se ha elegido el punto: se salta casi al momento. */
+        private const val SEEK_HOLD_COMMIT_MS = 120L
+        /** Si el mando no avisa de que se ha soltado la tecla. */
+        private const val SEEK_FALLBACK_COMMIT_MS = 1_500L
+        /** Un salto mayor que este admite más tolerancia (se busca una escena, no un segundo). */
+        private const val SEEK_LONG_MS = 60_000L
         /** Cada cuánto se guarda el punto de una película (por si se apaga la tele). */
         private const val SAVE_EVERY_MS = 20_000L
         private const val NEXT_EPISODE_SECONDS = 10

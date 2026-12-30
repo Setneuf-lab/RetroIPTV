@@ -5,6 +5,7 @@ import com.ale.cineiptv.util.Texts
 import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -16,13 +17,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.BufferedInputStream
-import java.io.BufferedOutputStream
-import java.io.DataInputStream
-import java.io.DataOutputStream
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.io.InputStream
 import kotlin.coroutines.coroutineContext
 
@@ -134,6 +129,7 @@ object PlaylistRepository {
         xtream = null; account = null; vodCategories = emptyList(); seriesCategories = emptyList()
         synchronized(vodCache) { vodCache.clear() }
         synchronized(seriesCache) { seriesCache.clear() }
+        Catalogs.clear()
         synchronized(indexLock) {
             movieIndexJob?.cancel(); movieIndexJob = null
             seriesIndexJob?.cancel(); seriesIndexJob = null
@@ -158,11 +154,21 @@ object PlaylistRepository {
                 throw PlaylistException(Texts.get(R.string.xe_bad_url))
             }
             val tmp = tempFile(ctx)
-            Network.client.newCall(request).execute().use { resp ->
-                if (!resp.isSuccessful) throw PlaylistException(Network.httpErrorMessage(resp.code))
-                val body = resp.body ?: throw PlaylistException(Texts.get(R.string.xe_empty_response))
-                val total = body.contentLength()
-                body.byteStream().use { input -> copyWithProgress(input, tmp, total, onProgress) }
+            // Con la red floja, un corte no debe tirar la carga entera: se vuelve a intentar
+            for (attempt in 1..DOWNLOAD_TRIES) {
+                try {
+                    Network.client.newCall(request).execute().use { resp ->
+                        if (!resp.isSuccessful) throw PlaylistException(Network.httpErrorMessage(resp.code))
+                        val body = resp.body ?: throw PlaylistException(Texts.get(R.string.xe_empty_response))
+                        val total = body.contentLength()
+                        body.byteStream().use { input -> copyWithProgress(input, tmp, total, onProgress) }
+                    }
+                    break
+                } catch (e: java.io.IOException) {
+                    coroutineContext.ensureActive()
+                    if (attempt == DOWNLOAD_TRIES) throw e
+                    kotlinx.coroutines.delay(1_500L * attempt)
+                }
             }
             parseAndCommit(ctx, tmp, onProgress)
         }
@@ -185,7 +191,7 @@ object PlaylistRepository {
     suspend fun loadFromCache(ctx: Context, onProgress: (Progress) -> Unit) =
         withContext(Dispatchers.IO) {
             if (xtreamFile(ctx).exists()) {
-                loadXtreamCache(ctx)
+                loadXtreamCache(ctx, onProgress)
                 return@withContext
             }
             val file = cacheFile(ctx)
@@ -193,15 +199,16 @@ object PlaylistRepository {
             val bin = binFile(ctx)
             if (bin.exists() && bin.lastModified() >= file.lastModified()) {
                 clear()
-                val fast = readBin(bin)
-                if (fast != null && fast.isNotEmpty()) {
-                    commit(fast)
+                val fast = ListFiles.readChannels(bin)
+                if (fast != null && fast.channels.isNotEmpty()) {
+                    loadedLiveOnly = fast.liveOnly
+                    commit(fast.channels)
                     return@withContext
                 }
             }
             val channels = parseFile(file, onProgress)
             if (channels.isEmpty()) throw PlaylistException(Texts.get(R.string.xe_saved_empty))
-            writeBinSafe(bin, channels)
+            ListFiles.writeChannels(bin, channels, liveOnly = loadedLiveOnly)
             commit(channels)
         }
 
@@ -225,70 +232,7 @@ object PlaylistRepository {
         }
     }
 
-    // ---------------------------------------------------------------- Caché binaria
-
-    private const val BIN_MAGIC = 0x52545633 // "RTV3"
-
-    private fun writeBinSafe(file: File, list: List<Channel>) {
-        try {
-            DataOutputStream(BufferedOutputStream(FileOutputStream(file), 256 * 1024)).use { o ->
-                o.writeInt(BIN_MAGIC)
-                o.writeBoolean(loadedLiveOnly)
-                o.writeInt(list.size)
-                for (c in list) {
-                    o.writeStr(c.name); o.writeStr(c.url); o.writeStr(c.group)
-                    o.writeStr(c.logo); o.writeStr(c.userAgent); o.writeStr(c.referrer)
-                    o.writeByte(c.type.ordinal)
-                    o.writeInt(c.number)
-                }
-            }
-        } catch (t: Throwable) {
-            file.delete() // no es imprescindible: la próxima vez se analizará el M3U
-        }
-    }
-
-    private fun readBin(file: File): List<Channel>? = try {
-        DataInputStream(BufferedInputStream(FileInputStream(file), 256 * 1024)).use { i ->
-            if (i.readInt() != BIN_MAGIC) return null
-            val liveOnly = i.readBoolean()
-            val n = i.readInt()
-            if (n < 0 || n > 5_000_000) return null
-            val types = ContentType.values()
-            val pool = HashMap<String, String>()
-            val list = ArrayList<Channel>(n)
-            repeat(n) {
-                val name = i.readStr()!!
-                val url = i.readStr()!!
-                val group = i.readStr()!!.let { g -> pool.getOrPut(g) { g } }
-                val logo = i.readStr()
-                val ua = i.readStr()?.let { u -> pool.getOrPut(u) { u } }
-                val ref = i.readStr()?.let { r -> pool.getOrPut(r) { r } }
-                val type = types[i.readByte().toInt().coerceIn(0, types.lastIndex)]
-                val number = i.readInt()
-                list.add(Channel(name, url, group, logo, ua, ref, type, number))
-            }
-            loadedLiveOnly = liveOnly
-            list
-        }
-    } catch (e: Exception) {
-        null
-    } catch (e: OutOfMemoryError) {
-        null
-    }
-
-    private fun DataOutputStream.writeStr(s: String?) {
-        if (s == null) { writeInt(-1); return }
-        val b = s.toByteArray(Charsets.UTF_8)
-        writeInt(b.size); write(b)
-    }
-
-    private fun DataInputStream.readStr(): String? {
-        val len = readInt()
-        if (len < 0) return null
-        val b = ByteArray(len)
-        readFully(b)
-        return String(b, Charsets.UTF_8)
-    }
+    private const val DOWNLOAD_TRIES = 3
 
     private suspend fun copyWithProgress(input: InputStream, out: File, total: Long, onProgress: (Progress) -> Unit) {
         val buffer = ByteArray(64 * 1024)
@@ -323,7 +267,7 @@ object PlaylistRepository {
             tmp.copyTo(cache, overwrite = true)
             tmp.delete()
         }
-        writeBinSafe(binFile(ctx), channels)
+        ListFiles.writeChannels(binFile(ctx), channels, liveOnly = loadedLiveOnly)
         xtreamFile(ctx).delete() // la lista activa ya no es Xtream
         commit(channels)
     }
@@ -349,13 +293,20 @@ object PlaylistRepository {
         val movieList = ArrayList<Channel>()
         // Agrupa episodios por (grupo, nombre de serie) manteniendo el orden original
         val seriesMap = LinkedHashMap<String, MutableList<Channel>>()
+        var lastEp: Channel? = null
+        var lastList: MutableList<Channel>? = null
         for (ch in all) {
             when (ch.type) {
                 ContentType.LIVE -> liveList.add(ch)
                 ContentType.MOVIE -> movieList.add(ch)
                 ContentType.SERIES -> {
-                    val key = ch.group + "\u0000" + ContentClassifier.seriesNameOf(ch)
-                    seriesMap.getOrPut(key) { ArrayList() }.add(ch)
+                    val name = ch.showName ?: ContentClassifier.seriesNameOf(ch.name, ch.group)
+                    // Los episodios de una serie suelen ir seguidos: no hace falta buscarla cada vez
+                    val list = lastList?.takeIf { lastEp?.group === ch.group && lastEp?.showName === name }
+                        ?: seriesMap.getOrPut(ch.group + "\u0000" + name) { ArrayList() }
+                    list.add(ch)
+                    lastEp = ch
+                    lastList = list
                 }
             }
         }
@@ -406,11 +357,11 @@ object PlaylistRepository {
             }
 
             commitXtream(creds, userAgent, login.account, liveCats, vodCats, seriesCats, liveList)
-            deleteSearchIndex(ctx) // el catálogo puede haber cambiado: se rehará al buscar
+            categoryDir(ctx).deleteRecursively() // el catálogo puede haber cambiado
 
             // Guardar para abrir al instante la próxima vez
             loadedLiveOnly = false
-            writeBinSafe(binFile(ctx), liveList)
+            ListFiles.writeChannels(binFile(ctx), liveList)
             writeXtreamJson(ctx, creds, userAgent, login.account, liveCats, vodCats, seriesCats)
             cacheFile(ctx).delete() // la lista activa ya no es M3U
             Prefs(ctx).lastRefreshAt = System.currentTimeMillis()
@@ -435,8 +386,7 @@ object PlaylistRepository {
             synchronized(vodCache) { vodCache.clear() }
             synchronized(seriesCache) { seriesCache.clear() }
             commitXtream(creds, ua, login.account, liveCats, vodCats, seriesCats, liveList)
-            deleteSearchIndex(ctx)
-            writeBinSafe(binFile(ctx), liveList)
+            ListFiles.writeChannels(binFile(ctx), liveList)
             writeXtreamJson(ctx, creds, ua, login.account, liveCats, vodCats, seriesCats)
             Prefs(ctx).lastRefreshAt = System.currentTimeMillis()
             true
@@ -497,7 +447,7 @@ object PlaylistRepository {
         }
     }
 
-    private fun loadXtreamCache(ctx: Context) {
+    private suspend fun loadXtreamCache(ctx: Context, onProgress: (Progress) -> Unit) {
         val o = try {
             JSONObject(xtreamFile(ctx).readText())
         } catch (e: Exception) {
@@ -511,8 +461,10 @@ object PlaylistRepository {
             }
         }
         clear()
-        val liveList = readBin(binFile(ctx)) ?: emptyList()
         val creds = XtreamCreds(o.optString("host"), o.optString("user"), o.optString("pass"))
+        // Copia dañada o de una versión anterior de la app: se descarga otra vez
+        val liveList = ListFiles.readChannels(binFile(ctx))?.channels
+            ?: return loadXtream(ctx, creds, o.optString("ua", Network.DEFAULT_UA), onProgress)
         val acc = XtreamAccount(o.optString("status"), o.optLong("exp"), o.optInt("cons"))
         val vod = cats("vod")
         val series = cats("series")
@@ -522,23 +474,58 @@ object PlaylistRepository {
         commitXtream(creds, o.optString("ua", Network.DEFAULT_UA), acc, cats("live"), vod, series, liveList)
     }
 
-    /** Películas de una categoría Xtream (de memoria si se abrió hace poco). */
-    suspend fun moviesOf(category: Category): List<Channel> {
-        synchronized(vodCache) { vodCache[category.id] }?.let { return it }
+    // ---- Categorías ya abiertas: se guardan para no volver a pedirlas cada vez que se entra
+
+    private fun categoryDir(ctx: Context) = File(ctx.cacheDir, "categories")
+    private fun categoryFile(ctx: Context, kind: String, id: String) =
+        File(categoryDir(ctx), kind + "_" + id.map { if (it.isLetterOrDigit()) it else '-' }.joinToString("") + ".bin")
+
+    /** Una copia anterior a la última actualización de la lista (o de hace muchas horas) se renueva. */
+    private fun isStale(ctx: Context, file: File, maxAgeMs: Long) =
+        file.lastModified() < maxOf(Prefs(ctx).lastRefreshAt, System.currentTimeMillis() - maxAgeMs)
+
+    /** Películas de una categoría Xtream (guardada, si ya se abrió alguna vez). */
+    suspend fun moviesOf(ctx: Context, category: Category): List<Channel> = categoryItems(
+        ctx, "m", category, vodCache,
+        read = { f, sig -> ListFiles.readChannels(f, sig)?.channels },
+        write = { f, sig, list -> ListFiles.writeChannels(f, list, sig) },
+        download = { creds -> XtreamApi.vodStreams(creds, xtreamUa, category) },
+    )
+
+    /** Series de una categoría Xtream (guardada, si ya se abrió alguna vez). */
+    suspend fun showsOf(ctx: Context, category: Category): List<SeriesShow> = categoryItems(
+        ctx, "s", category, seriesCache,
+        read = { f, sig -> ListFiles.readShows(f, sig) },
+        write = { f, sig, list -> ListFiles.writeShows(f, list, sig) },
+        download = { creds -> XtreamApi.seriesList(creds, xtreamUa, category) },
+    )
+
+    /**
+     * Memoria → copia guardada → servidor. Si la copia es antigua se muestra igualmente y se
+     * renueva en segundo plano, para que la próxima vez esté al día.
+     */
+    private suspend fun <T> categoryItems(
+        ctx: Context, kind: String, category: Category, memory: MutableMap<String, List<T>>,
+        read: (File, Int) -> List<T>?, write: (File, Int, List<T>) -> Unit, download: (XtreamCreds) -> List<T>,
+    ): List<T> {
+        synchronized(memory) { memory[category.id] }?.let { return it }
         val creds = xtream ?: return emptyList()
-        val list = withContext(Dispatchers.IO) { XtreamApi.vodStreams(creds, xtreamUa, category) }
-        synchronized(vodCache) { vodCache[category.id] = list }
-        return list
+        val app = ctx.applicationContext
+        val file = categoryFile(app, kind, category.id)
+        val sig = creds.signature.hashCode()
+        fun fetch(): List<T> = download(creds).also { list ->
+            if (list.isNotEmpty() && xtream == creds) write(file, sig, list)
+            synchronized(memory) { memory[category.id] = list }
+        }
+        return withContext(Dispatchers.IO) {
+            val saved = read(file, sig)?.takeIf { it.isNotEmpty() } ?: return@withContext fetch()
+            synchronized(memory) { memory[category.id] = saved }
+            if (isStale(app, file, CATEGORY_MAX_AGE_MS)) indexScope.launch { runCatching { fetch() } }
+            saved
+        }
     }
 
-    /** Series de una categoría Xtream (de memoria si se abrió hace poco). */
-    suspend fun showsOf(category: Category): List<SeriesShow> {
-        synchronized(seriesCache) { seriesCache[category.id] }?.let { return it }
-        val creds = xtream ?: return emptyList()
-        val list = withContext(Dispatchers.IO) { XtreamApi.seriesList(creds, xtreamUa, category) }
-        synchronized(seriesCache) { seriesCache[category.id] = list }
-        return list
-    }
+    private const val CATEGORY_MAX_AGE_MS = 12 * 60 * 60 * 1000L
 
     /**
      * Episodios de una serie. En Xtream se descargan al abrirla; en M3U ya están cargados
@@ -567,7 +554,8 @@ object PlaylistRepository {
     //
     // Para buscar una película o serie por su título en todo el catálogo se descarga
     // UNA vez la lista completa de títulos (sin episodios) y se guarda en el dispositivo.
-    // Las búsquedas siguientes son instantáneas. Se rehace al pulsar «Actualizar lista».
+    // Cuando la lista se actualiza, se sigue buscando en la copia guardada mientras la nueva
+    // se descarga en segundo plano: solo se espera la primera vez de todas.
 
     private val indexScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val indexLock = Any()
@@ -580,9 +568,33 @@ object PlaylistRepository {
     private fun movieIndexFile(ctx: Context) = File(ctx.filesDir, "search_movies.bin")
     private fun seriesIndexFile(ctx: Context) = File(ctx.filesDir, "search_series.bin")
 
-    private fun deleteSearchIndex(ctx: Context) {
-        movieIndexFile(ctx).delete()
-        seriesIndexFile(ctx).delete()
+    /** true si hay un buscador guardado: abrirlo es cosa de un momento, no hay que descargar nada. */
+    fun hasSavedIndex(ctx: Context, movies: Boolean): Boolean =
+        (if (movies) movieIndexFile(ctx) else seriesIndexFile(ctx)).length() > 0
+
+    /** Prepara el buscador en segundo plano al entrar en Películas o Series (antes de que se escriba). */
+    fun warmIndex(ctx: Context, movies: Boolean) {
+        if (!isXtream || Runtime.getRuntime().maxMemory() < 192L * 1024 * 1024) return
+        val app = ctx.applicationContext
+        indexScope.launch {
+            runCatching {
+                if (movies) Catalogs.ofChannels("index", movieIndex(app)).titles
+                else Catalogs.ofShows("index", seriesIndex(app)).titles
+            }
+        }
+    }
+
+    /** Calcula en segundo plano idiomas, grupos y nombres de la lista, para que las secciones abran al momento. */
+    fun warmSections(ctx: Context) {
+        val lang = Prefs(ctx).langFilter.let { if (it.isEmpty()) it else com.ale.cineiptv.util.LangFilter.family(it) }
+        indexScope.launch(Dispatchers.Default) {
+            runCatching {
+                Catalogs.ofChannels("live", live).let { it.languages; it.allowed(lang) }
+                live.forEach { Catalogs.partsOf(it) }
+                if (movies.isNotEmpty()) Catalogs.ofChannels("movies", movies).let { it.languages; it.allowed(lang) }
+                if (shows.isNotEmpty()) Catalogs.ofShows("shows", shows).let { it.languages; it.allowed(lang) }
+            }
+        }
     }
 
     /** true si el índice ya está en memoria (la búsqueda será instantánea). */
@@ -621,67 +633,61 @@ object PlaylistRepository {
     private fun buildMovieIndex(ctx: Context): List<Channel> {
         val creds = xtream ?: return emptyList()
         val file = movieIndexFile(ctx)
-        readBin(file)?.let { if (it.isNotEmpty()) return it }
-        val names = vodCategories.associate { it.id to it.name }
+        val sig = creds.signature.hashCode()
+        ListFiles.readChannels(file, sig)?.channels?.takeIf { it.isNotEmpty() }?.let { saved ->
+            if (isStale(ctx, file, 2 * DAILY_MS)) renewLater {
+                val fresh = downloadMovies(creds) {}
+                if (fresh.isNotEmpty() && xtream == creds) {
+                    ListFiles.writeChannels(file, fresh, sig)
+                    synchronized(indexLock) { movieIndexJob = CompletableDeferred(fresh) }
+                }
+            }
+            return saved
+        }
         val list = try {
-            XtreamApi.allVodStreams(creds, xtreamUa, names) { n -> indexProgress?.invoke(n) }
+            downloadMovies(creds) { n -> indexProgress?.invoke(n) }
         } catch (e: OutOfMemoryError) {
             throw PlaylistException(Texts.get(R.string.xe_movies_too_big))
         }
-        writeBinSafe(file, list)
+        ListFiles.writeChannels(file, list, sig)
         return list
     }
+
+    private fun downloadMovies(creds: XtreamCreds, onProgress: (Int) -> Unit) =
+        XtreamApi.allVodStreams(creds, xtreamUa, vodCategories.associate { it.id to it.name }, onProgress)
 
     private fun buildSeriesIndex(ctx: Context): List<SeriesShow> {
         val creds = xtream ?: return emptyList()
         val file = seriesIndexFile(ctx)
-        readShows(file)?.let { if (it.isNotEmpty()) return it }
-        val names = seriesCategories.associate { it.id to it.name }
+        val sig = creds.signature.hashCode()
+        ListFiles.readShows(file, sig)?.takeIf { it.isNotEmpty() }?.let { saved ->
+            if (isStale(ctx, file, 2 * DAILY_MS)) renewLater {
+                val fresh = downloadSeries(creds) {}
+                if (fresh.isNotEmpty() && xtream == creds) {
+                    ListFiles.writeShows(file, fresh, sig)
+                    synchronized(indexLock) { seriesIndexJob = CompletableDeferred(fresh) }
+                }
+            }
+            return saved
+        }
         val list = try {
-            XtreamApi.allSeries(creds, xtreamUa, names) { n -> indexProgress?.invoke(n) }
+            downloadSeries(creds) { n -> indexProgress?.invoke(n) }
         } catch (e: OutOfMemoryError) {
             throw PlaylistException(Texts.get(R.string.xe_series_too_big))
         }
-        writeShows(file, list)
+        ListFiles.writeShows(file, list, sig)
         return list
     }
 
-    private const val SHOWS_MAGIC = 0x52545653 // "RTVS"
+    private fun downloadSeries(creds: XtreamCreds, onProgress: (Int) -> Unit) =
+        XtreamApi.allSeries(creds, xtreamUa, seriesCategories.associate { it.id to it.name }, onProgress)
 
-    private fun writeShows(file: File, list: List<SeriesShow>) {
-        try {
-            DataOutputStream(BufferedOutputStream(FileOutputStream(file), 256 * 1024)).use { o ->
-                o.writeInt(SHOWS_MAGIC)
-                o.writeInt(list.size)
-                for (sh in list) {
-                    o.writeStr(sh.name); o.writeStr(sh.group); o.writeStr(sh.logo); o.writeStr(sh.seriesId)
-                }
-            }
-        } catch (t: Throwable) {
-            file.delete()
+    /** Renueva una copia sin molestar: espera un poco para no competir con lo que se está abriendo. */
+    private fun renewLater(block: suspend () -> Unit) {
+        indexScope.launch {
+            kotlinx.coroutines.delay(5_000)
+            // Si falla (sin red, sin memoria) se sigue con la copia que había
+            try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { }
         }
-    }
-
-    private fun readShows(file: File): List<SeriesShow>? = try {
-        if (!file.exists()) null
-        else DataInputStream(BufferedInputStream(FileInputStream(file), 256 * 1024)).use { i ->
-            if (i.readInt() != SHOWS_MAGIC) return null
-            val n = i.readInt()
-            if (n < 0 || n > 2_000_000) return null
-            val pool = HashMap<String, String>()
-            val list = ArrayList<SeriesShow>(n)
-            repeat(n) {
-                val name = i.readStr()!!
-                val group = i.readStr()!!.let { g -> pool.getOrPut(g) { g } }
-                val logo = i.readStr()
-                val sid = i.readStr()
-                list.add(SeriesShow(name, group, logo, emptyList(), sid))
-            }
-            list
-        }
-    } catch (e: Exception) {
-        null
-    } catch (e: OutOfMemoryError) {
-        null
     }
 }

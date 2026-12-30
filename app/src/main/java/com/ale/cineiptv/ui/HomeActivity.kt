@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import com.ale.cineiptv.data.ParentalControl
 import com.ale.cineiptv.data.PlaylistRepository
 import com.ale.cineiptv.data.Prefs
+import com.ale.cineiptv.data.RemoteRepository
 import com.ale.cineiptv.databinding.ActivityHomeBinding
 import com.ale.cineiptv.util.AppRestarter
 import com.ale.cineiptv.util.License
@@ -56,7 +57,7 @@ class HomeActivity : BaseActivity() {
 
         val prefs = Prefs(this)
         b.textDeviceId.text = getString(R.string.device_id_fmt, prefs.deviceId)
-        b.textDeviceId.isVisible = com.ale.cineiptv.data.RemoteRepository.isConfigured
+        b.textDeviceId.isVisible = RemoteRepository.isConfigured
         b.textSource.text = sourceText(prefs.sourceLabel)
 
         updateCounts()
@@ -89,8 +90,48 @@ class HomeActivity : BaseActivity() {
 
         b.cardLive.requestFocus()
 
+        PlaylistRepository.warmSections(this)
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_CHECK_PANEL, false)) checkPanel(prefs)
+
         // Una vez al día la lista se actualiza sola en segundo plano
         PlaylistRepository.refreshDailyIfNeeded(this) { if (!isFinishing) updateCounts() }
+    }
+
+    /** En el panel web hay una lista nueva o cambiada, y falta cargarla. */
+    private var panelChanged = false
+
+    /** La app se ha abierto con la lista guardada: ahora se mira si en el panel web ha cambiado algo. */
+    private fun checkPanel(prefs: Prefs) {
+        if (!RemoteRepository.isConfigured) return
+        lifecycleScope.launch {
+            val remote = RemoteRepository.fetch(prefs) ?: return@launch
+            val list = remote.activePlaylist ?: return@launch
+            val updated = remote.updatedAt != prefs.remoteSeenUpdatedAt
+            if (list.signature == prefs.loadedSignature) {
+                // Es la misma lista; como mucho le han cambiado el nombre
+                if (updated) {
+                    prefs.remoteSeenUpdatedAt = remote.updatedAt
+                    prefs.sourceLabel = list.label
+                    b.textSource.text = sourceText(list.label)
+                }
+                return@launch
+            }
+            panelChanged = updated || prefs.useRemote
+            applyPanelChange()
+        }
+    }
+
+    /** Solo con el menú a la vista: si se está viendo algo, se espera a volver. */
+    private fun applyPanelChange() {
+        if (!panelChanged || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return
+        panelChanged = false
+        MainActivity.open(this, panel = true)
+        finish()
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        window.decorView.post { applyPanelChange() }
     }
 
     override fun onResume() {
@@ -211,7 +252,7 @@ class HomeActivity : BaseActivity() {
 
     /** Versión Google Play: días de prueba que quedan (en el hueco del ID, que allí no se usa). */
     private fun refreshLicense() {
-        if (!::b.isInitialized || com.ale.cineiptv.data.RemoteRepository.isConfigured) return
+        if (!::b.isInitialized || RemoteRepository.isConfigured) return
         val status = License.statusText(this)
         b.textDeviceId.text = status
         b.textDeviceId.isVisible = status != null
@@ -235,5 +276,9 @@ class HomeActivity : BaseActivity() {
             .setPositiveButton(R.string.restart_confirm) { _, _ -> AppRestarter.restart(this) }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    companion object {
+        const val EXTRA_CHECK_PANEL = "extra_check_panel"
     }
 }

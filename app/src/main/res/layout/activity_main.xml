@@ -24,7 +24,8 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="@dimen/screen_padding">
+            android:paddingHorizontal="@dimen/screen_padding_h"
+            android:paddingVertical="@dimen/screen_padding_v">
 
             <LinearLayout
                 android:id="@+id/form"
@@ -432,6 +433,7 @@
             android:textSize="16sp" />
 
         <TextView
+            android:id="@+id/textLoadingHint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"

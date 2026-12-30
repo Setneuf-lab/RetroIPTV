@@ -29,6 +29,12 @@ data class DisplayItem(
     val badge: String? = null,
 )
 
+/** Filas que se preparan al pintarlas: con 100.000 títulos no hay que crear 100.000 filas de golpe. */
+class LazyItems<T>(private val source: List<T>, private val make: (T) -> DisplayItem) : AbstractList<DisplayItem>() {
+    override val size get() = source.size
+    override fun get(index: Int) = make(source[index])
+}
+
 private fun ImageView.loadLogo(url: String?) {
     if (url.isNullOrBlank()) {
         dispose()
@@ -49,6 +55,8 @@ class ItemAdapter(
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private var items: List<DisplayItem> = emptyList()
+    /** Filas cambiadas después de pintar la lista (p. ej. al marcar un favorito). */
+    private val changed = HashMap<Int, DisplayItem>()
     private var posterMode = false
     /** En móvil no se muestra el grupo a la derecha (más espacio para el nombre). */
     private var showGroup: Boolean? = null
@@ -56,16 +64,17 @@ class ItemAdapter(
     /** Actualiza un único elemento (p. ej. al marcar favorito) sin redibujar la lista. */
     fun updateItem(position: Int, item: DisplayItem) {
         if (position !in items.indices) return
-        items = items.toMutableList().also { it[position] = item }
+        changed[position] = item
         notifyItemChanged(position)
     }
 
-    fun itemAt(position: Int): DisplayItem? = items.getOrNull(position)
+    fun itemAt(position: Int): DisplayItem? = changed[position] ?: items.getOrNull(position)
 
     // Con listas de >100.000 elementos DiffUtil sería lento; un refresco completo es instantáneo.
     @SuppressLint("NotifyDataSetChanged")
     fun submit(list: List<DisplayItem>, poster: Boolean) {
         items = list
+        changed.clear()
         posterMode = poster
         notifyDataSetChanged()
     }
@@ -84,7 +93,7 @@ class ItemAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val item = items[position]
+        val item = itemAt(position) ?: return
         when (holder) {
             is RowVH -> holder.bind(item)
             is PosterVH -> holder.bind(item)

@@ -19,6 +19,7 @@ import com.ale.cineiptv.databinding.ActivitySettingsBinding
 import com.ale.cineiptv.util.AppLang
 import com.ale.cineiptv.util.AppTheme
 import com.ale.cineiptv.util.License
+import com.ale.cineiptv.util.SystemBars
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
@@ -61,12 +62,16 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun sections(): List<Section> = buildList {
-        add(Section(R.string.set_sec_look, listOf(
+        add(Section(R.string.set_sec_look, listOfNotNull(
             Row(R.drawable.ic_palette, getString(R.string.set_theme), value = { getString(AppTheme.label(prefs.theme)) }) {
                 chooseLook(R.string.theme_title, AppTheme.MODES, AppTheme::label, prefs.theme) { prefs.theme = it }
             },
             Row(R.drawable.ic_translate, getString(R.string.set_lang), value = { getString(AppLang.label(prefs.appLang)) }) {
                 chooseLook(R.string.applang_title, AppLang.MODES, AppLang::label, prefs.appLang) { prefs.appLang = it }
+            },
+            if (!SystemBars.isTv(this@SettingsActivity)) null
+            else Row(R.drawable.ic_fit_screen, getString(R.string.set_fit), getString(R.string.set_fit_desc), value = { getString(FIT_LABELS[prefs.screenFit]) }) {
+                chooseLook(R.string.fit_title, FIT_LABELS.indices.map { "$it" }, { FIT_LABELS[it.toInt()] }, "${prefs.screenFit}") { prefs.screenFit = it.toInt() }
             },
         )))
         add(Section(R.string.set_sec_playback, listOf(
@@ -216,6 +221,7 @@ class SettingsActivity : BaseActivity() {
 
     companion object {
         private const val ROW_ID_BASE = 0x5e7000
+        private val FIT_LABELS = listOf(R.string.fit_normal, R.string.fit_large, R.string.fit_xlarge)
         fun start(ctx: Context) = ctx.startActivity(Intent(ctx, SettingsActivity::class.java))
     }
 }

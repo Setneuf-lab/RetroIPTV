@@ -20,7 +20,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal"
-        android:padding="@dimen/screen_padding">
+        android:paddingHorizontal="@dimen/screen_padding_h"
+        android:paddingVertical="@dimen/screen_padding_v">
 
         <!-- Columna de grupos -->
         <LinearLayout

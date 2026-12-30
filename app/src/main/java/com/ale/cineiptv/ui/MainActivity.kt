@@ -96,6 +96,7 @@ class MainActivity : BaseActivity() {
 
         val editMode = intent.getBooleanExtra(EXTRA_EDIT, false)
         val refresh = intent.getBooleanExtra(EXTRA_REFRESH, false)
+        val panelFirst = intent.getBooleanExtra(EXTRA_PANEL, false)
         b.panelRemote.isVisible = RemoteRepository.isConfigured
         when {
             refresh -> startup(forceDownload = true)
@@ -105,6 +106,7 @@ class MainActivity : BaseActivity() {
                     lifecycleScope.launch { showRemoteList(RemoteRepository.fetch(prefs)) }
                 }
             }
+            !panelFirst && canOpenSaved() -> openSaved()
             else -> startup(forceDownload = false)
         }
     }
@@ -132,8 +134,31 @@ class MainActivity : BaseActivity() {
 
     // ---------------------------------------------------------------- Panel web
 
+    private fun canOpenSaved() = PlaylistRepository.isLoaded || PlaylistRepository.hasCache(this)
+
     /**
-     * Arranque: primero consulta el panel web. Si allí se ha cambiado algo (o la lista
+     * Arranque normal: se abre directamente la lista guardada en el aparato, sin esperar a Internet.
+     * El panel web se consulta después, ya en el menú (ver [HomeActivity]).
+     */
+    private fun openSaved() {
+        checkPanelAtHome = true
+        if (PlaylistRepository.isLoaded) { goHome(); return }
+        loadCache(onError = {
+            // La copia no se puede leer: como si no la hubiera, se descarga otra vez
+            checkPanelAtHome = false
+            if (RemoteRepository.isConfigured && prefs.useRemote) {
+                prefs.loadedSignature = ""
+                startup(forceDownload = false)
+                true
+            } else false
+        })
+    }
+
+    /** Abierta la lista guardada, falta comprobar si en el panel hay cambios. */
+    private var checkPanelAtHome = false
+
+    /**
+     * Arranque sin lista guardada (o cambiada en el panel): primero consulta el panel web. Si allí se ha cambiado algo (o la lista
      * actual ya venía del panel), se aplica la lista activa del panel. Si no hay panel
      * o no hay conexión, se usa la lista local como siempre.
      */
@@ -340,11 +365,12 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    private fun loadCache() {
+    private fun loadCache(onError: () -> Boolean = { false }) {
         if (loadJob?.isActive == true) return
-        runLoad(prefs.sourceLabel.ifBlank { getString(R.string.source_cache) }) { p ->
+        runLoad(prefs.sourceLabel.ifBlank { getString(R.string.source_cache) }, onError = onError) { p ->
             PlaylistRepository.loadFromCache(this, p)
         }
+        setStatus(getString(R.string.status_opening_saved))
     }
 
     /** Lista cargada a mano en la app: el panel no la sustituye hasta que se cambie algo allí. */
@@ -356,6 +382,7 @@ class MainActivity : BaseActivity() {
     private fun runLoad(
         label: String,
         onSuccess: () -> Unit = {},
+        onError: () -> Boolean = { false },
         block: suspend ((Progress) -> Unit) -> Unit,
     ) {
         setLoading(true)
@@ -369,17 +396,18 @@ class MainActivity : BaseActivity() {
                 prefs.sourceLabel = label
                 goHome()
             } catch (e: CancellationException) {
-                throw e
-            } catch (e: PlaylistException) {
-                showError(e.message ?: getString(R.string.err_generic))
-            } catch (e: IOException) {
-                showError(getString(R.string.err_network, e.message ?: e.javaClass.simpleName))
-            } catch (e: OutOfMemoryError) {
-                showError(getString(R.string.err_memory))
-            } catch (e: Exception) {
-                showError(getString(R.string.err_unexpected, e.message ?: e.javaClass.simpleName))
-            } finally {
                 setLoading(false)
+                throw e
+            } catch (e: Throwable) {
+                setLoading(false)
+                loadJob = null
+                if (onError()) return@launch   // se está intentando de otra forma
+                showError(when (e) {
+                    is PlaylistException -> e.message ?: getString(R.string.err_generic)
+                    is IOException -> getString(R.string.err_network, e.message ?: e.javaClass.simpleName)
+                    is OutOfMemoryError -> getString(R.string.err_memory)
+                    else -> getString(R.string.err_unexpected, e.message ?: e.javaClass.simpleName)
+                })
             }
         }
     }
@@ -391,6 +419,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showProgress(p: Progress) {
+        b.textLoadingHint.isVisible = true   // solo si de verdad se está descargando u organizando
         when (p) {
             is Progress.Downloading -> {
                 val mb = p.bytes / 1_048_576.0
@@ -432,6 +461,7 @@ class MainActivity : BaseActivity() {
         if (!keepOverlay) b.panelLoading.isVisible = loading
         if (loading) {
             b.textError.isVisible = false
+            b.textLoadingHint.isVisible = false
             setStatus(getString(R.string.status_connecting))
             b.btnCancelLoad.requestFocus()
         }
@@ -452,6 +482,7 @@ class MainActivity : BaseActivity() {
         startActivity(
             Intent(this, HomeActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                .putExtra(HomeActivity.EXTRA_CHECK_PANEL, checkPanelAtHome)
         )
         finish()
     }
@@ -499,12 +530,15 @@ class MainActivity : BaseActivity() {
     companion object {
         const val EXTRA_EDIT = "extra_edit"
         const val EXTRA_REFRESH = "extra_refresh"
+        /** Se ha cambiado algo en el panel: consultarlo antes de abrir la lista guardada. */
+        const val EXTRA_PANEL = "extra_panel"
 
-        fun open(ctx: Context, edit: Boolean = false, refresh: Boolean = false) {
+        fun open(ctx: Context, edit: Boolean = false, refresh: Boolean = false, panel: Boolean = false) {
             ctx.startActivity(
                 Intent(ctx, MainActivity::class.java)
                     .putExtra(EXTRA_EDIT, edit)
                     .putExtra(EXTRA_REFRESH, refresh)
+                    .putExtra(EXTRA_PANEL, panel)
             )
         }
     }

@@ -212,8 +212,8 @@
     <string name="search_hint_movies">Search movie…</string>
     <string name="search_hint_series">Search series…</string>
     <string name="search_min_chars">Type at least %1$d letters to search the whole catalogue</string>
-    <string name="search_index_building">Preparing search (first time only)…</string>
-    <string name="search_index_progress">Preparing search (first time only)… %1$s titles</string>
+    <string name="search_index_building">Downloading titles so you can search…</string>
+    <string name="search_index_progress">Downloading titles so you can search… %1$s</string>
     <string name="status_xt_login">Connecting to the Xtream server…</string>
     <string name="status_xt_categories">Downloading categories…</string>
     <string name="status_xt_live">Downloading live channels…</string>
@@ -280,7 +280,7 @@
 
     <!-- Pantalla de carga -->
     <string name="loading_title">Preparing your playlist…</string>
-    <string name="loading_hint">The first time may take a while with large playlists. After that it opens instantly.</string>
+    <string name="loading_hint">Downloading the full playlist. Large ones may take a while; after that it opens from this device without downloading it again.</string>
 
     <!-- Temporadas -->
     <string name="season_fmt">Season %1$d</string>
@@ -497,4 +497,13 @@
     <string name="set_feedback_desc">Tell us what to improve</string>
     <string name="set_on">On</string>
     <string name="set_off">Off</string>
+    <string name="status_opening_saved">Opening your playlist…</string>
+    <string name="search_index_opening">Opening search…</string>
+    <string name="set_fit">Screen margin</string>
+    <string name="set_fit_desc">If your TV cuts off the edges</string>
+    <string name="fit_title">Are the edges cut off on your TV?</string>
+    <string name="fit_normal">Normal</string>
+    <string name="fit_large">Large</string>
+    <string name="fit_xlarge">Extra large</string>
+    <string name="player_not_seekable">You can\'t skip forward or back in this video</string>
 </resources>
