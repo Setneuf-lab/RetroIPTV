@@ -14,8 +14,11 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import com.ale.cineiptv.BuildConfig
 import com.ale.cineiptv.R
 import com.ale.cineiptv.data.Network
@@ -38,6 +41,7 @@ import java.lang.ref.WeakReference
  *  - Android 12+: instalación silenciosa (la primera vez Android pide confirmar).
  *  - Android 11 o menos: solo aparece el diálogo "Instalar" del sistema.
  *  - Si algo falla no se avisa: se reintenta la próxima vez que se abra la app.
+ * Además, Ajustes → "Buscar actualizaciones" ([checkNow]) la busca al momento e informa de cada paso.
  */
 object Updater {
 
@@ -55,29 +59,30 @@ object Updater {
     private var waitingPermission = false
     /** Confirmación pedida por Android cuando el inicio no estaba delante. */
     private var pendingConfirm: Intent? = null
-    private var home: WeakReference<Activity>? = null
+    /** Pantalla (inicio o ajustes) que está delante y desde la que se puede instalar. */
+    private var front: WeakReference<Activity>? = null
+    private var frontIsHome = false
 
-    private fun resumedHome(): Activity? = home?.get()?.takeUnless { it.isFinishing || it.isDestroyed }
+    /** Hay una comprobación en marcha (automática o pedida desde Ajustes). */
+    private var checking = false
+    /** Porcentaje descargado, o null si aún se está buscando. */
+    private var percent: Int? = null
+    /** El usuario ha pulsado "Buscar actualizaciones": se instala también desde Ajustes y se avisa si falla. */
+    private var manual = false
+    /** La instalación en curso la pidió el usuario: si falla, se le dice. */
+    private var installAsked = false
+    private var progressDialog: AlertDialog? = null
+
+    private fun frontActivity(): Activity? = front?.get()?.takeUnless { it.isFinishing || it.isDestroyed }
 
     private fun due(last: Long) = last == 0L || SystemClock.elapsedRealtime() - last >= RETRY_AFTER_MS
 
     /** Llamar en onResume de la pantalla de inicio. */
     fun onHomeResumed(activity: Activity) {
-        home = WeakReference(activity)
-        pendingConfirm?.let {
-            pendingConfirm = null
-            showConfirm(activity, it)
-            return
-        }
+        front = WeakReference(activity)
+        frontIsHome = true
+        if (resumePending(activity) || busy) return
         val apk = readyApk?.takeIf { it.exists() }
-        if (waitingPermission) {
-            waitingPermission = false
-            if (apk != null && activity.packageManager.canRequestPackageInstalls()) {
-                startInstall(activity, apk)
-                return
-            }
-        }
-        if (busy) return
         if (apk != null) {
             if (due(lastInstallAt)) install(activity, apk)
             return
@@ -87,24 +92,122 @@ object Updater {
 
     /** Llamar en onPause de la pantalla de inicio. */
     fun onHomePaused() {
-        home = null
+        front = null
+    }
+
+    /** Llamar en onResume de Ajustes: solo continúa lo que el usuario haya pedido, no busca por su cuenta. */
+    fun onSettingsResumed(activity: Activity) {
+        front = WeakReference(activity)
+        frontIsHome = false
+        if (resumePending(activity) || busy || !manual) return
+        readyApk?.takeIf { it.exists() }?.let { install(activity, it) }
+    }
+
+    /** Llamar en onPause de Ajustes. */
+    fun onSettingsPaused() {
+        front = null
+    }
+
+    /** Continúa una instalación que esperaba al usuario (confirmación o permiso). */
+    private fun resumePending(activity: Activity): Boolean {
+        pendingConfirm?.let {
+            pendingConfirm = null
+            showConfirm(activity, it)
+            return true
+        }
+        if (waitingPermission) {
+            waitingPermission = false
+            val apk = readyApk?.takeIf { it.exists() }
+            if (apk != null && activity.packageManager.canRequestPackageInstalls()) {
+                startInstall(activity, apk)
+                return true
+            }
+        }
+        return false
+    }
+
+    /** Ajustes → "Buscar actualizaciones": busca ahora mismo, descarga e instala, contando cada paso. */
+    fun checkNow(activity: Activity) {
+        if (busy && !checking) {
+            Toast.makeText(activity, R.string.update_installing, Toast.LENGTH_LONG).show()
+            return
+        }
+        manual = true
+        showProgress(activity)
+        // Si ya se estaba descargando sola, el cuadro sigue esa misma descarga
+        if (!checking) checkAndDownload(activity)
+    }
+
+    private fun showProgress(activity: Activity) {
+        progressDialog?.dismiss()
+        val dialog = MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.set_update)
+            .setMessage(progressText(activity))
+            // Al ocultarlo la descarga sigue y se instala al volver al inicio
+            .setNegativeButton(R.string.update_hide, null)
+            .create()
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.setOnDismissListener {
+            if (progressDialog === dialog) {
+                progressDialog = null
+                manual = false
+            }
+        }
+        (activity as? LifecycleOwner)?.lifecycle?.addObserver(object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) = dialog.dismiss()
+        })
+        progressDialog = dialog
+        dialog.show()
+    }
+
+    private fun progressText(ctx: Context): String =
+        percent?.let { ctx.getString(R.string.update_downloading_fmt, it) } ?: ctx.getString(R.string.update_searching)
+
+    private fun onProgress(value: Int) {
+        percent = value
+        progressDialog?.let { it.setMessage(progressText(it.context)) }
     }
 
     private fun checkAndDownload(activity: Activity) {
         val ctx = activity.applicationContext
         busy = true
+        checking = true
+        percent = null
         lastCheckAt = SystemClock.elapsedRealtime()
         scope.launch {
-            val apk = withContext(Dispatchers.IO) { runCatching { prepareUpdate(ctx) }.getOrNull() }
+            val result = withContext(Dispatchers.IO) { runCatching { prepareUpdate(ctx) } }
             busy = false
+            checking = false
+            percent = null
+            val apk = result.getOrNull()
             readyApk = apk
-            if (apk != null) resumedHome()?.let { install(it, apk) }
+            val asked = manual
+            val dialog = progressDialog
+            progressDialog = null   // así, al cerrarlo, no se olvida que lo pidió el usuario
+            dialog?.dismiss()
+            if (apk != null) {
+                frontActivity()?.takeIf { asked || frontIsHome }?.let { install(it, apk) }
+            } else if (asked) {
+                manual = false
+                frontActivity()?.let { showResult(it, failed = result.isFailure) }
+            }
         }
     }
 
-    /** Devuelve la APK lista para instalar, o null si no hay versión nueva. */
+    private fun showResult(activity: Activity, failed: Boolean) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.set_update)
+            .setMessage(
+                if (failed) activity.getString(R.string.update_check_failed)
+                else activity.getString(R.string.update_none_fmt, BuildConfig.VERSION_NAME)
+            )
+            .setPositiveButton(R.string.ok, null)
+            .showFocused()
+    }
+
+    /** Devuelve la APK lista para instalar, o null si no hay versión nueva. Lanza un error si no se pudo saber. */
     private fun prepareUpdate(ctx: Context): File? {
-        val rel = fetchLatest() ?: return null
+        val rel = fetchLatest() ?: error("no se pudo leer la última versión")
         val dir = File(ctx.cacheDir, "updates").apply { mkdirs() }
         val name = "RetroIPTV-${rel.versionCode}.apk"
         dir.listFiles()?.forEach { if (it.name != name) it.delete() }
@@ -114,7 +217,7 @@ object Updater {
         download(rel.apkUrl, apk)
         if (isUsable(ctx, apk)) return apk
         apk.delete()
-        return null
+        error("la descarga no es válida")
     }
 
     /** Lee la última versión de GitHub (etiqueta "build-<versionCode>"). */
@@ -144,7 +247,24 @@ object Updater {
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             val body = resp.body ?: error("vacío")
             val total = body.contentLength()
-            body.byteStream().use { input -> part.outputStream().use { input.copyTo(it, 64 * 1024) } }
+            body.byteStream().use { input ->
+                part.outputStream().use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    var done = 0L
+                    var shown = -1
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        done += n
+                        val pct = if (total > 0) (done * 100 / total).toInt() else 0
+                        if (pct != shown) {
+                            shown = pct
+                            scope.launch { if (checking) onProgress(pct) }
+                        }
+                    }
+                }
+            }
             if (total > 0 && part.length() != total) error("descarga incompleta")
         }
         if (!part.renameTo(target)) error("no se pudo guardar")
@@ -160,6 +280,8 @@ object Updater {
 
     private fun install(activity: Activity, apk: File) {
         lastInstallAt = SystemClock.elapsedRealtime()
+        installAsked = manual
+        manual = false
         if (activity.packageManager.canRequestPackageInstalls()) startInstall(activity, apk)
         else explainPermission(activity, apk)
     }
@@ -200,8 +322,14 @@ object Updater {
         try {
             activity.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            // Se reintentará la próxima vez
+            installFailed(activity)
         }
+    }
+
+    /** Si la pidió el usuario se le avisa; si era automática, se reintentará la próxima vez. */
+    private fun installFailed(ctx: Context) {
+        if (installAsked) Toast.makeText(ctx, R.string.update_install_failed, Toast.LENGTH_LONG).show()
+        installAsked = false
     }
 
     @RequiresApi(Build.VERSION_CODES.S)
@@ -212,9 +340,12 @@ object Updater {
         scope.launch {
             val sessionId = withContext(Dispatchers.IO) { runCatching { writeSession(ctx, installer, apk) }.getOrNull() }
             busy = false
-            if (sessionId == null) return@launch
+            if (sessionId == null) {
+                installFailed(ctx)
+                return@launch
+            }
             // Instalar cierra la app: si ya no se está en el inicio, se espera a volver
-            val current = resumedHome()
+            val current = frontActivity()
             if (current == null) {
                 runCatching { installer.abandonSession(sessionId) }
                 lastInstallAt = 0L
@@ -223,7 +354,10 @@ object Updater {
             Toast.makeText(current, R.string.update_installing, Toast.LENGTH_LONG).show()
             runCatching {
                 installer.openSession(sessionId).use { it.commit(statusSender(ctx, sessionId)) }
-            }.onFailure { runCatching { installer.abandonSession(sessionId) } }
+            }.onFailure {
+                runCatching { installer.abandonSession(sessionId) }
+                installFailed(ctx)
+            }
         }
     }
 
@@ -260,13 +394,17 @@ object Updater {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
         ).intentSender
 
-    /** Resultado de la instalación. Solo importa cuando Android pide confirmación. */
-    internal fun onInstallStatus(intent: Intent) {
+    /** Resultado de la instalación. Importa cuando Android pide confirmación o si falla algo que pidió el usuario. */
+    internal fun onInstallStatus(ctx: Context, intent: Intent) {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
-        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) return
+        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            // Cancelada por el usuario no es un fallo
+            if (status != PackageInstaller.STATUS_SUCCESS && status != PackageInstaller.STATUS_FAILURE_ABORTED) installFailed(ctx)
+            return
+        }
         @Suppress("DEPRECATION")
         val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
-        val current = resumedHome()
+        val current = frontActivity()
         if (current != null) showConfirm(current, confirm) else pendingConfirm = confirm
     }
 
@@ -281,5 +419,5 @@ object Updater {
 
 /** Recibe de Android el resultado de la instalación en segundo plano. */
 class UpdateInstallReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = Updater.onInstallStatus(intent)
+    override fun onReceive(context: Context, intent: Intent) = Updater.onInstallStatus(context.applicationContext, intent)
 }

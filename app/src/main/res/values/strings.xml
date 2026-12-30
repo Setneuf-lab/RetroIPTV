@@ -501,6 +501,15 @@
     <string name="search_index_opening">Opening search…</string>
     <string name="set_fit">Screen margin</string>
     <string name="set_fit_desc">If your TV cuts off the edges</string>
+    <string name="set_update">Check for updates</string>
+    <string name="set_update_desc">They install by themselves; check now here</string>
+    <string name="set_update_desc_play">Opens the Google Play page</string>
+    <string name="update_searching">Looking for a new version…</string>
+    <string name="update_downloading_fmt">New version found. Downloading… %1$d%%</string>
+    <string name="update_hide">Hide</string>
+    <string name="update_none_fmt">You already have the latest version (%1$s).</string>
+    <string name="update_check_failed">The update could not be checked or downloaded. Check your internet connection and try again in a few minutes.</string>
+    <string name="update_install_failed">The update could not be installed. Try again in a few minutes.</string>
     <string name="fit_title">Are the edges cut off on your TV?</string>
     <string name="fit_normal">Normal</string>
     <string name="fit_large">Large</string>

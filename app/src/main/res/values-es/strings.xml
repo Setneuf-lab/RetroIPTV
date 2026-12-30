@@ -496,6 +496,15 @@
     <string name="search_index_opening">Abriendo el buscador…</string>
     <string name="set_fit">Margen de la pantalla</string>
     <string name="set_fit_desc">Si la tele corta los bordes</string>
+    <string name="set_update">Buscar actualizaciones</string>
+    <string name="set_update_desc">Se instalan solas; aquí puedes comprobarlo ahora</string>
+    <string name="set_update_desc_play">Se abre la ficha en Google Play</string>
+    <string name="update_searching">Buscando una versión nueva…</string>
+    <string name="update_downloading_fmt">Hay una versión nueva. Descargando… %1$d %%</string>
+    <string name="update_hide">Ocultar</string>
+    <string name="update_none_fmt">Ya tienes la última versión (%1$s).</string>
+    <string name="update_check_failed">No se ha podido buscar o descargar la actualización. Comprueba la conexión a internet y prueba en unos minutos.</string>
+    <string name="update_install_failed">No se ha podido instalar la actualización. Prueba de nuevo en unos minutos.</string>
     <string name="fit_title">¿Se cortan los bordes en tu tele?</string>
     <string name="fit_normal">Normal</string>
     <string name="fit_large">Grande</string>

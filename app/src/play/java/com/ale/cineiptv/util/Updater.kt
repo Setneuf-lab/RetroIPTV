@@ -1,6 +1,7 @@
 package com.ale.cineiptv.util
 
 import android.app.Activity
+import com.ale.cineiptv.ui.HelpDialogs
 
 /**
  * Versión de Google Play: las actualizaciones las hace la propia tienda.
@@ -11,4 +12,12 @@ object Updater {
     fun onHomeResumed(activity: Activity) = Unit
 
     fun onHomePaused() = Unit
+
+    @Suppress("UNUSED_PARAMETER")
+    fun onSettingsResumed(activity: Activity) = Unit
+
+    fun onSettingsPaused() = Unit
+
+    /** Ajustes → "Buscar actualizaciones": abre la ficha en la tienda, que ofrece "Actualizar" si hay versión nueva. */
+    fun checkNow(activity: Activity) = HelpDialogs.openStore(activity)
 }

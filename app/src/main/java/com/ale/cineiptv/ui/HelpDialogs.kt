@@ -29,8 +29,10 @@ object HelpDialogs {
             .show()
     }
 
+    fun rate(activity: Activity) = openStore(activity)
+
     /** Abre la ficha de la app en Google Play. */
-    fun rate(activity: Activity) {
+    fun openStore(activity: Activity) {
         val id = activity.packageName
         val opened = listOf("market://details?id=$id", "https://play.google.com/store/apps/details?id=$id").any {
             runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }.isSuccess

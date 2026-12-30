@@ -20,6 +20,7 @@ import com.ale.cineiptv.util.AppLang
 import com.ale.cineiptv.util.AppTheme
 import com.ale.cineiptv.util.License
 import com.ale.cineiptv.util.SystemBars
+import com.ale.cineiptv.util.Updater
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
@@ -59,6 +60,12 @@ class SettingsActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         refreshValues()
+        Updater.onSettingsResumed(this)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Updater.onSettingsPaused()
     }
 
     private fun sections(): List<Section> = buildList {
@@ -101,6 +108,11 @@ class SettingsActivity : BaseActivity() {
         }
         add(Section(R.string.set_sec_help, buildList {
             add(Row(R.drawable.ic_help, getString(R.string.set_help), getString(R.string.set_help_desc)) { HelpDialogs.open(this@SettingsActivity) })
+            add(Row(
+                R.drawable.ic_restart, getString(R.string.set_update),
+                getString(if (BuildConfig.IS_PLAY) R.string.set_update_desc_play else R.string.set_update_desc),
+                value = { BuildConfig.VERSION_NAME },
+            ) { Updater.checkNow(this@SettingsActivity) })
             if (BuildConfig.IS_PLAY) {
                 add(Row(R.drawable.ic_star, getString(R.string.rate_app), getString(R.string.set_rate_desc)) { HelpDialogs.rate(this@SettingsActivity) })
                 add(Row(R.drawable.ic_mail, getString(R.string.feedback_send), getString(R.string.set_feedback_desc)) { HelpDialogs.feedback(this@SettingsActivity) })

@@ -94,6 +94,7 @@ App Android / Android TV de IPTV para uso familiar. Las listas se gestionan desd
 - AFR desactivado por defecto (congelaba imagen en algunos sticks).
 - No añadir funciones para saltarse bloqueos judiciales de LaLiga (VPN integrada, etc.).
 - iOS aparcado. Descargas offline: propuestas, no hechas.
+- Ajustes → "Buscar actualizaciones" (`Updater.checkNow`): familia busca, descarga (con %) e instala al momento; Play abre la ficha.
 - Actualización sin preguntar (`Updater`): descarga al abrir e instala solo con `HomeActivity` delante.
 - Control parental también dentro del reproductor: `play()` pide el PIN si el canal está bloqueado y el
   zapping (número, ±1, anterior) nunca usa canales bloqueados. PIN: espera de 1/5/15 min tras 5 fallos.
