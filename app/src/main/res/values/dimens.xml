@@ -21,6 +21,8 @@
     <!-- Margen de seguridad en la TV (overscan): en móvil no hace falta -->
     <dimen name="overscan_h">0dp</dimen>
     <dimen name="overscan_v">0dp</dimen>
+    <dimen name="version_margin_h">10dp</dimen>
+    <dimen name="version_margin_v">10dp</dimen>
     <dimen name="player_edge">24dp</dimen>
     <!-- Seguir viendo -->
     <dimen name="continue_width">250dp</dimen>

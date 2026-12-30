@@ -54,6 +54,8 @@ class HomeActivity : BaseActivity() {
         setContentView(b.root)
         com.ale.cineiptv.util.SystemBars.pad(b.root)
         b.textVersion.text = getString(R.string.version_fmt, com.ale.cineiptv.BuildConfig.VERSION_NAME)
+        // Con el margen ampliado no cabe sin pisar los botones (también está en Ajustes)
+        b.textVersion.isVisible = com.ale.cineiptv.util.SystemBars.extraMargin(this).first == 0
 
         val prefs = Prefs(this)
         b.textDeviceId.text = getString(R.string.device_id_fmt, prefs.deviceId)

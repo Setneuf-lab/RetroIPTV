@@ -8,6 +8,7 @@ import android.os.Looper
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.OptIn
@@ -325,7 +326,15 @@ class PlayerActivity : BaseActivity() {
         val v = resources.getDimensionPixelSize(R.dimen.overscan_v) + extraV
         // El tiempo, la barra y los botones, dentro de la zona que ninguna tele recorta
         // (el fondo oscuro sigue ocupando toda la pantalla)
-        view("exo_controller")?.setPadding(h, v, h, v)
+        (view("exo_controller") as? ViewGroup)?.apply { setPadding(h, v, h, v); clipToPadding = false }
+        if (h > 0) view("exo_bottom_bar")?.background = null   // ya hay fondo oscuro en toda la pantalla
+        view("exo_controls_background")?.let { bg ->
+            (bg.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+                lp.setMargins(-h, -v, -h, -v)
+                lp.marginStart = -h; lp.marginEnd = -h
+                bg.layoutParams = lp
+            }
+        }
         if (extraH > 0) listOf(b.btnSubtitles, b.btnAudio, b.btnChannels, b.panelInfo, b.textDigits, b.panelNext).forEach { w ->
             w.layoutParams = (w.layoutParams as android.widget.FrameLayout.LayoutParams).apply {
                 leftMargin += extraH; rightMargin += extraH; marginStart += extraH; marginEnd += extraH
@@ -374,6 +383,7 @@ class PlayerActivity : BaseActivity() {
         // En móvil/tablet: botón para abrir la lista cuando se muestran los controles
         b.btnChannels.setOnClickListener { showChannels() }
         b.playerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
+            if (visibility != View.VISIBLE) controlsByUser = false
             val shown = visibility == View.VISIBLE && !b.panelChannels.isVisible
             b.btnChannels.isVisible = shown && queue.size > 1
             b.btnSubtitles.isVisible = shown
@@ -1098,6 +1108,8 @@ class PlayerActivity : BaseActivity() {
     /** Punto del vídeo en el que se empezó a pulsar (el vídeo sigue mientras se elige). */
     private var seekFrom = 0L
     private var seekKeyDown = false
+    /** true si los controles los ha sacado (o usado) la persona; false si han salido solos. */
+    private var controlsByUser = false
     private var seekHeld = false
     private var holdStartedAt = 0L
     private var lastSeekKeyAt = 0L
@@ -1202,6 +1214,8 @@ class PlayerActivity : BaseActivity() {
             val free = !b.playerView.isControllerFullyVisible && !b.panelError.isVisible
             // Películas/series: ← → avanzan o retroceden (con los controles ocultos o sobre la barra de tiempo)
             val onTimeBar = currentFocus?.let { it.id == resources.getIdentifier("exo_progress", "id", packageName) } == true
+            // Controles que han salido solos al empezar: las flechas siguen avanzando y atrasando
+            val autoControls = !isLive && !controlsByUser && b.playerView.isControllerFullyVisible
             // Motor VLC (películas): OK o play/pausa pausan y muestran el tiempo
             if (usingVlc && !isLive && !b.panelError.isVisible && !b.panelNext.isVisible) {
                 when (event.keyCode) {
@@ -1216,14 +1230,18 @@ class PlayerActivity : BaseActivity() {
                 }
             }
             val mediaKey = event.keyCode == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || event.keyCode == KeyEvent.KEYCODE_MEDIA_REWIND
-            if (!isLive && !b.panelError.isVisible && (free || onTimeBar || mediaKey)) {
+            if (!isLive && !b.panelError.isVisible && (free || onTimeBar || mediaKey || autoControls)) {
                 val dir = when (event.keyCode) {
                     KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> 1
                     KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> -1
                     else -> 0
                 }
-                if (dir != 0) { seekKeyDown = true; stepSeek(dir, event.repeatCount > 0); return true }
+                if (dir != 0) {
+                    if (autoControls) b.playerView.hideController()
+                    seekKeyDown = true; stepSeek(dir, event.repeatCount > 0); return true
+                }
             }
+            controlsByUser = true   // ha pulsado otra cosa: ahora las flechas mueven por los botones
             when (event.keyCode) {
                 KeyEvent.KEYCODE_CHANNEL_UP -> if (isLive) { zap(+1); return true }
                 KeyEvent.KEYCODE_CHANNEL_DOWN -> if (isLive) { zap(-1); return true }

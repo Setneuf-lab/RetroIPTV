@@ -23,6 +23,8 @@
     <!-- Muchas teles recortan ~5 % de los bordes: los controles se separan de ellos -->
     <dimen name="overscan_h">48dp</dimen>
     <dimen name="overscan_v">27dp</dimen>
+    <dimen name="version_margin_h">48dp</dimen>
+    <dimen name="version_margin_v">11dp</dimen>
     <dimen name="player_edge">48dp</dimen>
     <!-- Seguir viendo -->
     <dimen name="continue_width">290dp</dimen>
